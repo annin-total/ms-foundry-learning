@@ -5,12 +5,12 @@
 | 項目 | 内容 |
 |---|---|
 | 文書名 | 設計書（基本設計と主要な詳細設計） |
-| 版 | 0.1 |
+| 版 | 1.1 |
 | 作成日 | 2026-12-20 |
 | 対象読者 | 本人（学習者） |
 | 位置づけ | 要件（R-）を満たす構成・設定・手順の設計。構築手順（B-）、パラメータ（P-）、テスト（T-）の入力 |
 | 関連文書 | [01_requirements.md](01_requirements.md)（要件 R-、受け入れ基準 AC-、構築初日の確認項目 IC-、【要確認】一覧 Q-）、[adr/](adr/)（設計判断 D- の記録）、[99_verification-log.md](99_verification-log.md)（裏取りの根拠 URL・確認日） |
-| 凡例 | 【推測】＝根拠からの推論、【要確認：Q-xx】＝一次情報で未確定（一覧は 01_requirements §9.2）。「現行構成」＝本書で採用する構成、「拡張（EXT-）」＝将来の拡張ポイント（§14） |
+| 凡例 | 【推測：Q-xx】＝根拠からの推論、【要確認：Q-xx】＝一次情報で未確定（一覧は 01_requirements §9.2）。「現行構成」＝本書で採用する構成、「拡張（EXT-）」＝将来の拡張ポイント（§14） |
 | 改訂履歴 | 末尾の「改訂履歴」章 |
 
 ---
@@ -109,7 +109,7 @@ flowchart LR
         peK["pep-fdylab-kv-jpe"]
       end
       subgraph snetJump["snet-jumpbox 10.1.2.0/27"]
-        vm["vm-fdylab-jump<br/>パブリック IP なし"]
+        vm["vm-fdylab-jump-jpe<br/>パブリック IP なし"]
       end
       nat["ng-fdylab-jpe<br/>pip-fdylab-ng-jpe"]
     end
@@ -132,7 +132,7 @@ flowchart LR
 ```
 
 - 外部からの受け口：なし（Bastion Developer は Microsoft 管理の共有基盤経由。M365 の Activity ルートは拡張時のみ。§9.2）
-- 自宅 PC から Snowflake の Snowsight へは人のユーザーで直接接続（ネットワークポリシーはサービスユーザーにのみ適用。§5.3）
+- 自宅 PC から Snowflake の Snowsight へは人のユーザーで直接接続し初期設定を行う（ネットワークポリシーはサービスユーザーにのみ適用。§5.3）。PAT の発行だけは踏み台のブラウザーから行う（§5.4）
 
 ### 2.4 シーケンス図：質問から回答まで（F-03）
 
@@ -173,6 +173,7 @@ sequenceDiagram
 ### 3.1 Azure リソース
 
 - 命名：CLAUDE.md §7（CAF 略語、プレフィックス `fdylab`、リージョン略称 `jpe`）。グローバル一意名は接尾辞 `<sfx>`（パラメータ。再作成ごとに変更可）。最終値は P- で確定
+- 命名規約の例外：サブネット（`snet-agent` 等）は VNet 内でのみ一意のため用途名だけとする。hosted agent（`agent-fdylab-sql`）は Azure リソースではなく Foundry 内のオブジェクトのため CAF 略語の対象外。踏み台 VM はリソース名を `vm-fdylab-jump-jpe` とし、Windows のコンピューター名（15 文字以内）は別の値を P- で定める
 - 層：「学習期間常設」＝学習開始時に作成し終了時に削除、「作業外停止」＝作業時間外は割り当て解除
 
 | リソース名 | 種別 | SKU・設定 | 層 | リージョン | 用途 | 対応 R- |
@@ -185,7 +186,7 @@ sequenceDiagram
 | `ng-fdylab-jpe` | NAT Gateway | Standard | 学習期間常設 | Japan East | snet-agent・snet-jumpbox の外向き | R-N02 |
 | `pip-fdylab-ng-jpe` | パブリック IP | Standard、静的、IPv4 | 学習期間常設 | Japan East | NAT の固定送信元 IP（Snowflake のネットワークポリシーで許可） | R-N01、R-N02 |
 | `bas-fdylab-jpe` | Azure Bastion | Developer | 学習期間常設 | Japan East | 踏み台 VM への RDP（サブネット・PIP 不要） | R-N13 |
-| `vm-fdylab-jump` | 仮想マシン | Windows、B2s、OS ディスク E4（smalldisk イメージ【要確認：Q-10】）、パブリック IP なし | **作業外停止** | Japan East | ブラウザーでプレイグラウンド、az／azd／Python、シークレット投入 | R-F01、R-N13 |
+| `vm-fdylab-jump-jpe` | 仮想マシン | Windows、B2s、OS ディスク E4（smalldisk イメージ【要確認：Q-10】）、パブリック IP なし | **作業外停止** | Japan East | ブラウザーでプレイグラウンド、az／azd／Python、シークレット投入 | R-F01、R-N13 |
 | `aif-fdylab-jpe-<sfx>` | Foundry アカウント | PNA 無効、ネットワーク注入（`scenario='agent'`）。略語は【要確認：Q-24】 | 学習期間常設 | Japan East | Foundry 本体 | R-N01、R-F01 |
 | `proj-fdylab-jpe` | Foundry プロジェクト | — | 学習期間常設 | Japan East | hosted agent・モデル利用の単位 | R-F01 |
 | `gpt-5.4-mini` | モデルデプロイ | Global Standard、版 2026-03-17、容量はパラメータ | 学習期間常設 | Japan East（推論処理地は国外になり得る） | SQL 生成・要約 | R-F02、R-N08 |
@@ -271,7 +272,7 @@ sequenceDiagram
 | 100 | 受信 | Allow-Vnet-Https | VirtualNetwork | VirtualNetwork | 443 | 許可 | 踏み台・エージェントから PE への HTTPS |
 | 4000 | 受信 | Deny-All-Inbound | Any | Any | Any | 拒否 | それ以外の受信を拒否 |
 
-- PE に NSG を効かせるには、サブネットの PE ネットワークポリシーの有効化が前提【推測：Q-12】。P- で設定値を確定
+- PE に NSG を効かせるには、サブネットの PE ネットワークポリシーの有効化が前提【推測：Q-29】。P- で設定値を確定
 
 `snet-agent`：NSG を付けない（既定の外向きを妨げないため）。付与する場合は Entra ID 等の必須宛先への外向きを許可する前提（拡張 EXT-03 と併せて検討）
 
@@ -284,7 +285,7 @@ sequenceDiagram
 | 主な外向き宛先 | Entra ID（`login.microsoftonline.com`、`*.login.microsoft.com`、`*.identity.azure.net`）、`mcr.microsoft.com`（ソースコードデプロイ）、PyPI（`remote_build` 時【要確認：Q-07】）、Snowflake、Application Insights の取り込み端点 | NAT は宛先を制御しない。宛先の制御は EXT-03（Firewall）で扱う |
 | UDR | 作らない | NAT はサブネットへの関連付けだけで既定経路になる。Firewall がないため強制トンネルの次ホップがない |
 | 既定の送信アクセス | 使わない | 送信元 IP が予告なく変わり Snowflake の IP 制限に使えない。2026-03-31 以降の API で作る新規 VNet では既定で無効 |
-| Agent 365 テレメトリ | アカウントでオプトアウト（`a365LoggingEnabled=false` 相当。プロパティ名は【要確認：Q-01】） | 個人テナントは Agent 365 未契約【推測：Q-01】。不要な外向きを抑止 |
+| Agent 365 テレメトリ | アカウントでオプトアウト（`a365LoggingEnabled=false`。根拠は 99_verification-log V-12） | Agent 365 を使わない（M365・Agent 365 のライセンスなし。D-01）。不要な外向きを抑止 |
 
 ### 4.5 プライベートエンドポイント
 
@@ -353,7 +354,7 @@ sequenceDiagram
 | 主体 | 種別 | 用途 | 備考 |
 |---|---|---|---|
 | 学習者 | Entra ユーザー（Azure サブスクリプションの既定テナント） | リソースの作成・削除（ARM）、プレイグラウンド、エージェントのデプロイ、シークレットの投入 | M365 ライセンスは不要（D-01）。グループは作らない（1 人のため） |
-| hosted agent の実行 ID | エージェント固有の ID またはプロジェクトの MI【要確認：Q-19】 | Key Vault からの PAT 取得、モデルの呼び出し | 構築初日に IC-07 で確定 |
+| hosted agent の実行 ID | エージェント固有の ID またはプロジェクトの MI【要確認：Q-19】 | Key Vault からの PAT 取得、モデルの呼び出し | 構築初日に IC-07 で確定。Key Vault のロールはエージェントのデプロイ後に付与（§5.2） |
 | Foundry アカウント・プロジェクトのシステム割り当て MI | マネージド ID | プラットフォームが使用 | 現行で追加のロール付与なし（Standard 構成の BYO ロールは EXT-01） |
 | 踏み台 VM のローカル管理者 | VM ローカルアカウント | RDP ログイン | Entra ID ログインは使わない（KISS）。パスワードの扱いは §5.5 |
 
@@ -364,11 +365,12 @@ sequenceDiagram
 | 学習者 | Azure サブスクリプション | Owner（個人サブスクリプションの所有者） | サブスクリプション | リソースの作成・削除、委任サブネットへの `subnets/join/action`、Foundry のパージ（`deletedAccounts/delete`）、予算 | パージを Contributor で行う場合もサブスクリプションスコープが必要 |
 | 学習者 | Foundry プロジェクト | Foundry User（旧 Azure AI User） | プロジェクト | プレイグラウンド、エージェントのデプロイ・呼び出し（データプレーン） | Owner はデータアクションを含まないため別途付与【推測：Q-20】。必要ロールの全体は【要確認：Q-20】 |
 | 学習者 | Key Vault | シークレットを書き込めるロール（例：Key Vault Secrets Officer） | Key Vault | 踏み台から PAT を投入 | ロール名は【要確認：Q-20】 |
-| hosted agent の実行 ID | Key Vault | Key Vault Secrets User | Key Vault | PAT の読み取り | 付与先の主体は【要確認：Q-19】。PE 経由で到達できるかは【要確認：Q-08】（IC-07） |
-| hosted agent の実行 ID | Foundry アカウント／プロジェクト | モデル呼び出しに必要なロール | プロジェクト | E2・E3 のモデル呼び出し | プラットフォームが自動付与するかを含め【要確認：Q-19、Q-20】 |
+| hosted agent の実行 ID | Key Vault | Key Vault Secrets User | Key Vault | PAT の読み取り | **エージェントのデプロイ後に付与**（実行 ID がデプロイで生成されるため。§12.2 手順 10）。付与先の主体は【要確認：Q-19】。PE 経由で到達できるかは【要確認：Q-08】（IC-07） |
+| hosted agent の実行 ID | Foundry アカウント／プロジェクト | モデル呼び出しに必要なロール | プロジェクト | E2・E3 のモデル呼び出し | プラットフォームが自動付与するかを含め【要確認：Q-19、Q-20】。手動で付与する場合も Key Vault と同じくデプロイ後 |
 
 - Application Insights へのテレメトリは接続文字列で送信（RBAC なし）【推測：Q-20】
-- ロール割り当ては Bicep で作成（主体 ID はパラメータ。実値は文書に書かない）
+- ロール割り当ての作成時点：作成時に主体が存在するもの（学習者、Foundry アカウント・プロジェクトのシステム割り当て MI）は Bicep で作成（主体 ID はパラメータ。実値は文書に書かない）。hosted agent の実行 ID への割り当ては、デプロイ後に実行 ID を取得して az CLI で作成（ARM のため自宅 PC・踏み台のどちらからでも可）し、反映を待ってから動作確認（IC-07）
+- 実行 ID がプロジェクトの MI と判明した場合（Q-19）は、Bicep での事前付与に切り替えてよい
 
 ID とアクセスの関係（F-06）：
 
@@ -402,23 +404,35 @@ flowchart LR
 
 | 対象 | 名前 | 設定 | 理由 |
 |---|---|---|---|
-| 人のユーザー | `<snowflake-admin-user>` | トライアル作成時の管理者。Snowsight＋MFA。ACCOUNTADMIN で初期設定 | セットアップ用。ネットワークポリシーは適用しない（自宅から Snowsight を使う、ロックアウト防止） |
-| ロール | `FDYLAB_READER` | `SNOWFLAKE_SAMPLE_DATA` への `IMPORTED PRIVILEGES`、`FDYLAB_WH` の USAGE、`FDYLAB_DB`・`FDYLAB_DB.AGENT` の USAGE、`FDYLAB_MCP` の USAGE、（付与候補）データベースロール `SNOWFLAKE.CORTEX_USER` または `CORTEX_AGENT_USER` | 照会のみの最小権限。`SYSTEM_EXECUTE_SQL` の呼び出しロールに CORTEX_USER 系のデータベースロールが必要な可能性（Snowflake の MCP 文書の記載。トライアルでの有効性を含め【要確認：Q-05】） |
+| 人のユーザー | `<snowflake-admin-user>` | トライアル作成時の管理者。Snowsight＋MFA。ACCOUNTADMIN で初期設定（自宅 PC）と PAT の発行（踏み台） | セットアップ用。ネットワークポリシーは適用しない（ポリシーはサービスユーザー単位のため、自宅 PC・踏み台のどちらからのログインも制限されない。ロックアウト防止） |
+| ロール | `FDYLAB_READER` | `SNOWFLAKE_SAMPLE_DATA` への `IMPORTED PRIVILEGES`、`FDYLAB_WH` の USAGE、`FDYLAB_DB`・`FDYLAB_DB.AGENT` の USAGE、`FDYLAB_MCP` の USAGE、データベースロール `SNOWFLAKE.CORTEX_USER` または `SNOWFLAKE.CORTEX_AGENT_USER`（必須） | 照会のみの最小権限。`SYSTEM_EXECUTE_SQL` の呼び出しロールには CORTEX_USER 系のデータベースロールが必要（Snowflake の MCP 文書。V-16）。トライアルの AI 機能ゲートの対象かは【要確認：Q-05】（IC-03） |
 | サービスユーザー | `FDYLAB_AGENT_SVC` | `TYPE=SERVICE`、既定ロール `FDYLAB_READER`、パスワードなし | hosted agent 専用の主体 |
 | PAT | （名前のみ管理。値は Key Vault） | `ROLE_RESTRICTION=FDYLAB_READER`、有効期限＝学習期間＋数日（パラメータ。既定 15 日、最大 365 日） | サービスユーザーは `ROLE_RESTRICTION` 必須。短期限で漏えい時の影響を限定 |
 | ネットワークルール | `FDYLAB_NR_NAT` | `TYPE=IPV4`、`MODE=INGRESS`、値＝NAT の PIP（`<nat-pip>`） | 固定の送信元 IP のみ許可 |
-| ネットワークポリシー | `FDYLAB_NP_AGENT` | 許可リスト＝`FDYLAB_NR_NAT` のみ。**サービスユーザーに適用**（アカウントには適用しない） | サービスユーザーの PAT はネットワークポリシー適用が前提。自宅からの同じ PAT は拒否（AC-08） |
+| ネットワークポリシー | `FDYLAB_NP_AGENT` | 許可リスト＝`FDYLAB_NR_NAT` のみ。**サービスユーザーに適用**（アカウントには適用しない） | サービスユーザーの PAT はネットワークポリシー適用が前提。NAT の PIP 以外からの同じ PAT は拒否。確認は PAT を踏み台の外に持ち出さない方法で行う（AC-08） |
 
 - 認証ヘッダー：`Authorization: Bearer <pat>`（MCP の毎リクエスト）
 - ネットワークポリシーで遮断された場合のエラーは `invalid_client`（認証情報の誤りと区別できない）。切り分けは `LOGIN_HISTORY` の `CLIENT_IP` で行う（§10.5）
-- 踏み台 VM も同じ NAT の PIP から出るため、踏み台からは PAT で MCP を呼べる（AC-04 の確認経路として利用）
+- 踏み台 VM も同じ NAT の PIP から出るため、踏み台からは PAT で MCP を呼べる（AC-04 の確認経路。PAT は Key Vault からシェル変数に取得し、ファイルに保存しない）
 - 作成・付与の SQL は `snowflake/sql/` に置く（プロンプト2）
 
 ### 5.4 Key Vault のシークレット
 
 | シークレット名 | 内容 | 投入者・経路 | 読み取り主体 | 有効期限 |
 |---|---|---|---|---|
-| `snowflake-pat` | `FDYLAB_AGENT_SVC` の PAT | 学習者が踏み台 VM から投入（Key Vault は PNA 無効のため自宅 PC からは不可） | hosted agent の実行 ID | PAT の有効期限に合わせて設定 |
+| `snowflake-pat` | `FDYLAB_AGENT_SVC` の PAT | 学習者が踏み台 VM で発行から投入まで完結（下表。Key Vault は PNA 無効のため自宅 PC からは投入不可） | hosted agent の実行 ID | PAT の有効期限に合わせて設定 |
+
+PAT の発行から Key Vault への投入まで（踏み台 VM で完結）：
+
+| 順 | 操作 | 場所 | 秘密情報の扱い |
+|---|---|---|---|
+| 1 | ネットワークルール・ポリシーを `FDYLAB_AGENT_SVC` に適用済みであることを確認（サービスユーザーの PAT はポリシーなしでは発行・使用できない） | 自宅 PC または踏み台（Snowsight） | — |
+| 2 | 踏み台の Edge で Snowsight に管理者ユーザー（MFA）でログインし、`FDYLAB_AGENT_SVC` の PAT を発行（`ROLE_RESTRICTION=FDYLAB_READER`、有効期限はパラメータ） | 踏み台 | 発行時に表示される値を画面からコピー【要確認：Q-33】 |
+| 3 | 同じ踏み台の PowerShell で `Read-Host -AsSecureString` で受け取り、`az keyvault secret set` で `snowflake-pat` に登録（有効期限を付与） | 踏み台 | 値をコマンドラインに直接書かない（シェル履歴に残さない）。ファイルに保存しない |
+| 4 | 変数とクリップボードを消去 | 踏み台 | 自宅 PC・リポジトリ・ファイルに PAT が存在しない状態（AC-06） |
+
+- 踏み台は NAT の PIP から出るため、発行時の送信元 IP もネットワークポリシーの許可範囲に入る
+- PAT の再発行（失効・期限切れ）も同じ手順。旧 PAT は Snowsight で失効
 
 - Snowflake の MCP サーバー URL・アカウント URL は秘密情報ではないため、hosted agent の環境変数で渡す（§6.6）
 - hosted agent の egress ポリシーの `secretRef`（ヘッダー注入）は Key Vault のパブリック端点が必須のため使わない。コードで MI により取得
@@ -444,7 +458,7 @@ flowchart LR
 | リージョン | Japan East | hosted agent・Private VNet とも Japan East 対応 |
 | パブリックネットワークアクセス | Disabled | R-N01 |
 | ネットワーク注入 | `networkInjections.scenario='agent'`、サブネット＝`snet-agent` | **アカウント作成時のみ設定可**。後付け・変更・付け替え不可 |
-| Agent 365 テレメトリ | 無効化（`a365LoggingEnabled=false` 相当） | プロパティ名は【要確認：Q-01】 |
+| Agent 365 テレメトリ | 無効化（`a365LoggingEnabled=false`） | 根拠は 99_verification-log V-12 |
 | 組み合わせの成立 | Basic 構成＋BYO VNet 注入＋hosted agent の 3 つを同時に満たす明記はない【要確認：Q-02】 | IC-01・IC-06 で確認。不成立時は Standard 構成（EXT-01）へ切り替え（アカウント再作成） |
 | 作成手段 | Bicep（テンプレート 11 改変版）。ポータルの作成フローは VNet 注入時に BYO 3 リソースを要求するため使わない | D-14 |
 | 事前登録するリソースプロバイダー | `Microsoft.CognitiveServices`、`Microsoft.KeyVault`、`Microsoft.Network`、`Microsoft.App`、`Microsoft.ContainerService`、`Microsoft.MachineLearningServices` ほかテンプレートの前提 | `Microsoft.App`／`Microsoft.ContainerService` 未登録だとアカウントが Failed のまま残る |
@@ -514,6 +528,7 @@ flowchart LR
 | `SNOWFLAKE_MCP_URL` | `https://<snowflake-account-url>/api/v2/databases/FDYLAB_DB/schemas/AGENT/mcp-servers/FDYLAB_MCP` | いいえ |
 | `SNOWFLAKE_MCP_SQL_TOOL` | MCP サーバー定義のツール名（§7.5） | いいえ |
 | `SQL_MAX_ROWS` | 結果行数の上限（既定 100） | いいえ |
+| `WORKFLOW_TIMEOUT_SEC` | ワークフロー全体の上限（既定 240。§8.2） | いいえ |
 | `WORKFLOW_MODE` | `sql`（既定）／`cortex_analyst`（任意。§8.6） | いいえ |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | App Insights の接続文字列（プラットフォームが注入しない場合のみ設定） | 機微情報として扱いログに出さない |
 
@@ -583,7 +598,7 @@ flowchart LR
 | ウェアハウス | `FDYLAB_WH` | X-Small（1 クレジット/時）、`AUTO_SUSPEND=60`、`AUTO_RESUME=TRUE` |
 | データベース／スキーマ | `FDYLAB_DB`／`FDYLAB_DB.AGENT` | MCP サーバー・（任意）semantic view の置き場 |
 | サンプルデータ | `SNOWFLAKE_SAMPLE_DATA.TPCH_SF1` | 共有 DB。`FDYLAB_READER` に `IMPORTED PRIVILEGES` を付与 |
-| ロール | `FDYLAB_READER` | §5.3（CORTEX_USER 系データベースロールの付与候補を含む。【要確認：Q-05】） |
+| ロール | `FDYLAB_READER` | §5.3（CORTEX_USER 系データベースロールの付与を含む。AI 機能ゲートとの関係は【要確認：Q-05】） |
 | サービスユーザー | `FDYLAB_AGENT_SVC` | §5.3 |
 | ネットワークルール／ポリシー | `FDYLAB_NR_NAT`／`FDYLAB_NP_AGENT` | §5.3 |
 | MCP サーバー | `FDYLAB_DB.AGENT.FDYLAB_MCP` | §7.5 |
@@ -598,7 +613,7 @@ flowchart LR
 | 項目 | 値 |
 |---|---|
 | 作成構文 | `CREATE MCP SERVER FDYLAB_DB.AGENT.FDYLAB_MCP FROM SPECIFICATION $$ <yaml> $$` |
-| ツール | 1 個：種別 `SYSTEM_EXECUTE_SQL`、`config: { read_only: true, query_timeout: <秒。既定 120>, warehouse: "FDYLAB_WH" }`。ツール名は仕様 YAML で定義（例：`fdylab_sql`。P- で確定） |
+| ツール | 1 個：種別 `SYSTEM_EXECUTE_SQL`、`config: { read_only: true, query_timeout: <秒。本設計の値 45（§8.2 の時間予算から算出、P- で確定）>, warehouse: "FDYLAB_WH" }`。Snowflake 側の既定値は文書で未確認のため必ず明示（公式の設定例は 600）。ツール名は仕様 YAML で定義（例：`fdylab_sql`。P- で確定） |
 | URL | `https://<snowflake-account-url>/api/v2/databases/FDYLAB_DB/schemas/AGENT/mcp-servers/FDYLAB_MCP`（ホスト名のアンダースコアはハイフンに置換） |
 | プロトコル | MCP 2025-11-25、tools のみ（resources・prompts・sampling なし） |
 | 認証 | `Authorization: Bearer <pat>`（§5.3） |
@@ -647,12 +662,24 @@ flowchart TD
 | ステップ | 入力 | 出力 | プロンプト方針 | エラー処理 | タイムアウト |
 |---|---|---|---|---|---|
 | E1 用語集参照 | 質問テキスト | 関連する用語定義（Markdown 抜粋）、該当用語名の一覧 | モデルを使わない（決定的な文字列一致）。該当なしなら全文 | ファイル読み込み失敗は起動時に検出して起動失敗（Fail Fast） | — |
-| E2a SQL 生成 | 質問、E1 の定義、`tables.md` | SQL 1 文、使用テーブル、使用用語（構造化出力：JSON） | システムプロンプトで「Snowflake SQL、`SNOWFLAKE_SAMPLE_DATA.TPCH_SF1` の完全修飾名、SELECT のみ、`LIMIT <SQL_MAX_ROWS>` を付ける、用語集の計算式を優先」を指示。前回の SQL エラーがあれば併せて渡す | JSON の解析失敗は 1 回だけ再生成 | 60 秒 |
-| SQL 検証 | E2a の SQL | 合否 | — | §8.5 の規則に違反したら E2a に差し戻し（再生成は合計 1 回まで） | — |
-| E2b MCP 照会 | 検証済み SQL | 結果行（列名付き）、実行 SQL | — | SQL エラー：エラー文を E2a に返して 1 回だけ再生成／`invalid_client`・401・403：ネットワークポリシーまたは PAT の失効として即時エラー応答／接続失敗・タイムアウト：1 回だけ再試行 | 120 秒（`query_timeout` と同じ値。MCP の上限 15 分より十分短く、hosted agent の約 5 分の `proxy_timeout` 未満） |
-| E3 要約 | 質問、結果行、E1 の定義、実行 SQL | 回答本文（Markdown）＋参照元節 | 「結果の数値を改変しない、結果にない値を推測しない、用語は用語集の定義で説明、日本語」 | モデル呼び出し失敗は 1 回だけ再試行、失敗時は結果表をそのまま返す | 60 秒 |
+| E2a SQL 生成 | 質問、E1 の定義、`tables.md` | SQL 1 文、使用テーブル、使用用語（構造化出力：JSON） | システムプロンプトで「Snowflake SQL、`SNOWFLAKE_SAMPLE_DATA.TPCH_SF1` の完全修飾名、SELECT のみ、`LIMIT <SQL_MAX_ROWS>` を付ける、用語集の計算式を優先」を指示。前回の SQL エラーがあれば併せて渡す | JSON の解析失敗は再生成（E2a の再生成は理由を問わず合計 1 回） | 30 秒 |
+| SQL 検証 | E2a の SQL | 合否 | — | §8.5 の規則に違反したら E2a に差し戻し（E2a の再生成の合計 1 回に含める） | — |
+| E2b MCP 照会 | 検証済み SQL | 結果行（列名付き）、実行 SQL | — | E2b の再実行は理由を問わず合計 1 回：SQL エラー（エラー文を E2a に返して再生成後に再実行）、接続失敗・タイムアウト、401（Key Vault から PAT を再取得して再実行）のいずれか。再実行後も失敗、または `invalid_client`・403 はネットワークポリシーか PAT の失効として即時エラー応答 | 50 秒（`query_timeout` 45 秒＋通信 5 秒） |
+| E3 要約 | 質問、結果行、E1 の定義、実行 SQL | 回答本文（Markdown）＋参照元節 | 「結果の数値を改変しない、結果にない値を推測しない、用語は用語集の定義で説明、日本語」 | モデル呼び出し失敗は 1 回だけ再試行、失敗時は結果表をそのまま返す | 30 秒 |
 
-- 1 質問の応答目安は 60 秒（R-N10。【推測：Q-25】）。全体の上限は hosted agent の `proxy_timeout`（約 5 分）未満
+時間予算（再試行をすべて使い切った最悪の場合）：
+
+| 処理 | 1 回の上限（秒） | 最大回数 | 最大合計（秒） |
+|---|---|---|---|
+| Key Vault からの PAT 取得 | 10 | 2（初回＋401 時の再取得） | 20 |
+| E1 用語集参照 | —（メモリ内の文字列一致） | 1 | 0 |
+| E2a SQL 生成 | 30 | 2（初回＋再生成 1 回） | 60 |
+| E2b MCP 照会 | 50 | 2（初回＋再実行 1 回） | 100 |
+| E3 要約 | 30 | 2（初回＋再試行 1 回） | 60 |
+| **合計** | | | **240** |
+
+- ワークフロー全体の上限は 240 秒（`WORKFLOW_TIMEOUT_SEC`）。hosted agent の `proxy_timeout`（約 5 分＝300 秒）に対し 60 秒の余裕を残し、超過時はエラー応答を返す
+- 1 質問の応答目安は 60 秒（R-N10。再試行なしの通常経路。【推測：Q-25】）。各上限は P- で確定
 - 例外は握りつぶさず、トレースに記録したうえで利用者向けの短いメッセージに変換
 
 ### 8.3 ツール定義
@@ -660,7 +687,7 @@ flowchart TD
 | 項目 | 設計 |
 |---|---|
 | MCP クライアント | MAF の `MCPStreamableHTTPTool`（`url=SNOWFLAKE_MCP_URL`、ヘッダーに `Authorization: Bearer <pat>`。`header_provider` または `static_headers`） |
-| PAT の取得 | Key Vault から MI で取得（`KEY_VAULT_URI`、`SNOWFLAKE_PAT_SECRET_NAME`）。プロセス内にキャッシュし、401 時に 1 回だけ再取得 |
+| PAT の取得 | Key Vault から MI で取得（`KEY_VAULT_URI`、`SNOWFLAKE_PAT_SECRET_NAME`）。プロセス内にキャッシュし、401 時に 1 回だけ再取得（E2b の再実行 1 回に含める。§8.2） |
 | 呼び出し方 | **モデルの tool calling に依存しない**。E2a でモデルが SQL を生成し、E2b のコードが MCP の `tools/call` を決定的に実行 |
 | 理由 | Agent Service のツール対応表で gpt-5.4 系の Function 列が No と表示される件の回避、SQL の事前検証、トレースの見やすさ【要確認：Q-23】 |
 | 代替 | MCP が使えない場合（Q-05）は `snowflake-connector-python` で同じ SQL を実行する関数に差し替え（E2b のみ置換。インターフェースは同じ） |
@@ -759,7 +786,7 @@ sequenceDiagram
 | 案 | 設計の要点 | 評価 |
 |---|---|---|
 | 踏み台 VM 上で起動 | Streamlit 等を踏み台で起動し、Responses API を PE 経由で呼ぶ。追加リソースなし | プレイグラウンドの補助。API の呼び方の学習に有効 |
-| App Service＋VNet 統合 | App Service から VNet 統合で Foundry の PE に到達。Entra 認証と公開範囲の設計が必要 | 本格的な閉域 Web。費用は単価未取得 |
+| App Service＋VNet 統合 | App Service から VNet 統合で Foundry の PE に到達。Entra 認証と公開範囲の設計が必要 | 本格的な閉域 Web。費用は単価未取得【要確認：Q-26】 |
 
 ---
 
@@ -833,7 +860,8 @@ union
 
 | 確認 | ビュー・関数 | 観点 |
 |---|---|---|
-| 送信元 IP | `LOGIN_HISTORY` の `CLIENT_IP` | NAT の PIP と一致（AC-07）、自宅からの拒否（AC-08） |
+| 送信元 IP | `LOGIN_HISTORY` の `CLIENT_IP` | NAT の PIP と一致（AC-07）、`FDYLAB_AGENT_SVC` のログインが NAT の PIP のみ（AC-08） |
+| ネットワークポリシーの適用 | `SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN USER FDYLAB_AGENT_SVC`【要確認：Q-33】、`DESCRIBE NETWORK POLICY` | `FDYLAB_NP_AGENT` が適用され、許可が NAT の PIP のみ（AC-08） |
 | 実行 SQL | `QUERY_HISTORY` | MCP 経由の実行、更新系の拒否（AC-04） |
 | クレジット | Resource Monitor、ウェアハウスの使用量 | 学習期間の消費 |
 
@@ -905,12 +933,14 @@ flowchart TD
     c3["3 Private DNS ゾーン x4・VNet リンク<br/>Log Analytics・App Insights"]
     c4["4 Foundry アカウント<br/>PNA 無効・ネットワーク注入"]
     c5["5 Foundry PE・プロジェクト<br/>モデルデプロイ・監視接続"]
-    c6["6 Key Vault・PE<br/>踏み台 VM・Bastion Developer<br/>RBAC・予算"]
-    c7["7 NAT の PIP を Snowflake の<br/>ネットワークルールに登録・PAT 発行"]
-    c8["8 踏み台から PAT を Key Vault に投入<br/>hosted agent をデプロイ"]
-    c9["9 プレイグラウンドで確認"]
+    c6["6 Key Vault・PE<br/>踏み台 VM・Bastion Developer<br/>学習者の RBAC・予算"]
+    c7["7 NAT の PIP を Snowflake の<br/>ネットワークルールに登録・ポリシー適用"]
+    c8["8 踏み台の Snowsight で PAT 発行<br/>同じ踏み台から Key Vault に投入"]
+    c9["9 踏み台から hosted agent をデプロイ"]
+    c10["10 実行 ID に Key Vault Secrets User を付与<br/>反映待ち"]
+    c11["11 プレイグラウンドで確認"]
     c0 --> c7
-    c1 --> c2 --> c3 --> c4 --> c5 --> c6 --> c7 --> c8 --> c9
+    c1 --> c2 --> c3 --> c4 --> c5 --> c6 --> c7 --> c8 --> c9 --> c10 --> c11
   end
   subgraph destroy["全削除 学習終了時"]
     d1["1 hosted agent 削除"]
@@ -935,10 +965,12 @@ flowchart TD
 | 0 | Snowflake トライアル作成、ウェアハウス・DB・ロール・サービスユーザー・MCP サーバー（IC-03） | 自宅 PC（Snowsight） | 30 分程度【推測：Q-01】 | なし（Azure と並行可） |
 | 1〜3 | プロバイダー登録、RG、ネットワーク、DNS、監視 | 自宅 PC（ARM） | 数分〜十数分【推測：Q-01】 | — |
 | 4〜5 | Foundry アカウント（capability host のプラットフォーム作成を含む）、PE、プロジェクト、モデル | 自宅 PC（ARM） | 【要確認：Q-01】（Standard 構成では 30〜35 分の記載） | 2、3 |
-| 6 | Key Vault、PE、踏み台 VM、Bastion、RBAC、予算 | 自宅 PC（ARM） | 十数分【推測：Q-01】 | 2、3 |
-| 7 | NAT の PIP をネットワークルールに登録、ポリシー適用、PAT 発行 | 自宅 PC（Snowsight） | 数分 | 0、2 |
-| 8 | PAT を Key Vault に投入、hosted agent のデプロイ | 踏み台 VM | 十数分【推測：Q-01】（IC-05） | 5、6、7 |
-| 9 | プレイグラウンドで質問例を実行 | 踏み台 VM | — | 8 |
+| 6 | Key Vault、PE、踏み台 VM、Bastion、学習者の RBAC、予算 | 自宅 PC（ARM） | 十数分【推測：Q-01】 | 2、3 |
+| 7 | NAT の PIP をネットワークルールに登録、`FDYLAB_AGENT_SVC` にポリシー適用 | 自宅 PC（Snowsight） | 数分 | 0、2 |
+| 8 | Snowsight（管理者ユーザー）で PAT を発行し、同じ踏み台から Key Vault に投入（§5.4） | 踏み台 VM | 数分 | 6、7 |
+| 9 | hosted agent のデプロイ | 踏み台 VM | 十数分【推測：Q-01】（IC-05） | 5、8 |
+| 10 | 実行 ID を取得し、Key Vault Secrets User（必要ならモデル呼び出しのロール）を付与。反映を待つ（IC-07、Q-19） | 自宅 PC または踏み台 VM（ARM） | 数分〜十数分【推測：Q-19】 | 9 |
+| 11 | プレイグラウンドで質問例を実行 | 踏み台 VM | — | 10 |
 
 - 一括作成全体の目標は 60 分以内【推測：Q-01】（R-N03。実測で確定。AC-09）
 - 作成時の関門（IC-01〜IC-09）は 01_requirements §9.3 に従い、不成立時は代替へ分岐
@@ -1014,7 +1046,7 @@ flowchart TD
 |---|---|---|---|---|
 | 1 | Foundry データプレーンへの外部からの到達 | PNA 無効＋PE、エージェントの VNet 注入、操作は踏み台から | ARM 管理プレーンはパブリック（Entra 認証・RBAC で保護。Azure の仕様） | R-N01、D-02 |
 | 2 | Snowflake エンドポイントのパブリック到達 | サービスユーザー単位のネットワークポリシー（NAT の PIP のみ）、PAT の `ROLE_RESTRICTION`・短期限、人のユーザーは MFA | 人のユーザーはパブリックからログイン可能（MFA で緩和）。経路はインターネット（TLS） | R-N01、D-05 |
-| 3 | PAT の漏えい | Key Vault（PNA 無効＋PE）に格納し MI で取得。コード・定義・ログ・リポジトリに置かない。ログにヘッダーを出さない | 踏み台 VM の侵害時は PAT を取得され得る（作業外停止・短期限で緩和） | R-N07、D-20 |
+| 3 | PAT の漏えい | 発行から Key Vault（PNA 無効＋PE）への投入まで踏み台で完結し、自宅 PC・ファイル・シェル履歴に残さない。実行時は MI で取得。コード・定義・ログ・リポジトリに置かない。ログにヘッダーを出さない | 踏み台 VM の侵害時は PAT を取得され得る（作業外停止・短期限で緩和） | R-N07、D-20 |
 | 4 | Snowflake 通信のインターネット経由 | TLS（検証を無効化しない）。データはサンプル DB のみ | 宛先の制御なし（NAT は宛先を絞れない）を受容。制御は EXT-03 | R-N12、D-12 |
 | 5 | NAT の送信元 IP の共有 | NAT の PIP を許可するのはサービスユーザーのみ | 同じ VNet の踏み台からも PAT があれば接続可能（テスト経路として意図的に利用） | D-12 |
 | 6 | 踏み台 VM の侵害 | パブリック IP なし、受信は Bastion Developer 経由のみ、作業外は割り当て解除、学習終了で削除 | VM のパッチ適用は学習期間が短いため作成時のイメージに依存 | R-N13、D-07 |
@@ -1024,7 +1056,7 @@ flowchart TD
 | 10 | 秘密情報の文書・リポジトリへの混入 | 実値は `<...>` のプレースホルダー、VM パスワードはセキュアパラメータ、秘密情報スキャン | — | R-N12、AC-15 |
 | 11 | 削除漏れによる課金・残存 | 全削除スクリプト、パージ、予算アラート | — | R-N03、R-N04 |
 
-### 13.2 叩き台の論点の扱い
+### 13.2 指示書が求める論点（Activity ルート、ACR、Firewall、最小権限）の扱い
 
 | 論点 | 現行構成での扱い |
 |---|---|
@@ -1037,6 +1069,8 @@ flowchart TD
 
 ## 14. 将来の拡張ポイント
 
+- EXT- の定義（ID・内容・優先度）は [01_requirements.md §3.3](01_requirements.md)。本節は設計上の詳細
+
 | ID | 内容 | 優先度 | 前提・依存 | 主な追加リソース | 追加費用の目安 | 影響する D- |
 |---|---|---|---|---|---|---|
 | EXT-01 | Standard 構成（Cosmos DB・Storage・AI Search を BYO） | **高** | Foundry アカウントの再作成（capability host・ネットワーク注入は後から変更不可）。ポータル作成も可 | Cosmos DB（サーバーレス）、Storage、AI Search（Basic）、各 PE・DNS ゾーン、プロジェクト capability host、プロジェクト MI へのデータプレーンロール | 約 2,134 円／3 日 | D-02、D-09、D-13 |
@@ -1045,8 +1079,8 @@ flowchart TD
 | EXT-04 | ハブ＆スポーク | 低 | EXT-03 とセット。Bastion Developer は同一 VNet の VM のみのため、踏み台を hub に置くか Bastion Basic 以上 | VNet×2〜3、ピアリング、UDR、DNS リンク | ピアリングは少額。主な費用は EXT-03 | D-13、D-07 |
 | EXT-05 | Snowflake Business Critical＋Azure Private Link | 中 | BC の有償アカウント（トライアルでの可否は未確定）。`SYSTEM$GET_PRIVATELINK_CONFIG` → PE 作成 → `SYSTEM$AUTHORIZE_PRIVATELINK` | Snowflake 用 PE、`privatelink.snowflakecomputing.com`、AZURELINKID のネットワークルール | Azure 約 194 円／3 日、Snowflake BC 終了後 約 1,325 円／3 日 | D-05 |
 | EXT-06 | Foundry の MCP ツール（データプロキシ経由） | 中 | Basic＋注入での動作は未確認。プロジェクト接続（Custom keys） | プロジェクト接続 | 0 円 | D-16 |
-| EXT-07 | 自作 Web UI（App Service＋VNet 統合、閉域公開） | 低 | Entra 認証設計（§9.3） | App Service、VNet 統合用サブネット | 単価未取得 | D-06 |
-| EXT-08 | ACR Premium＋PE によるコンテナーデプロイ | 低 | 2026-06-25 以降に作成したプロジェクト | ACR Premium、PE、DNS ゾーン | Premium 単価未取得＋約 194 円／3 日 | D-04 |
+| EXT-07 | 自作 Web UI（App Service＋VNet 統合、閉域公開） | 低 | Entra 認証設計（§9.3） | App Service、VNet 統合用サブネット | 単価未取得【要確認：Q-26】 | D-06 |
+| EXT-08 | ACR Premium＋PE によるコンテナーデプロイ | 低 | 2026-06-25 以降に作成したプロジェクト | ACR Premium、PE、DNS ゾーン | Premium 単価未取得【要確認：Q-26】＋約 194 円／3 日 | D-04 |
 | EXT-09 | AI Search による用語集の RAG | 低 | EXT-01 と同時が効率的。Blob・埋め込みモデル・共有プライベートリンク | AI Search、Storage、text-embedding-3-small | 約 2,147 円／3 日（常設） | D-15 |
 | EXT-10 | 本番／開発の分離、ほかのデータソース | 低 | — | — | — | — |
 
@@ -1145,7 +1179,7 @@ flowchart LR
 | R-N10 | 性能（応答 60 秒目安） | D-17 | §8.2 | AC-14 |
 | R-N11 | ログ保持 30 日 | D-18 | §10.1 | AC-02 |
 | R-N12 | 最小権限・秘密情報 | D-16、D-20 | §5、§8.5、§13 | AC-04、AC-15 |
-| R-N13 | 操作経路（ARM は自宅、データプレーンは踏み台） | D-07 | §4.8、§5.1、§9.1、§12.2 | AC-05 |
+| R-N13 | 操作経路（ARM は自宅、データプレーンと PAT 発行は踏み台） | D-07 | §4.8、§5.1、§5.4、§9.1、§12.2 | AC-05、AC-06 |
 
 - 逆引き：D-01〜D-20 の全件が 1 件以上の R- に対応（D-01 は R-N07、D-04 は R-F02、D-08 は R-N03、D-10 は R-N01、D-11 は R-F02、D-13 は R-N02、D-14 は R-N03）
 
@@ -1157,11 +1191,11 @@ flowchart LR
 |---|---|---|
 | V-01〜V-13 がすべて verification-log に記録されている | 対象外（本書） | 99_verification-log.md の担当。本書は同ログの根拠に基づく |
 | すべての R- が、設計書のいずれかの節と D- に対応している | 済 | §15.2。R-F01〜R-F06、R-N01〜R-N13 の全 19 件に D- と節を割り当て |
-| 【要確認】【推測】の箇所が一覧化されている | 済 | 本書の【要確認】【推測】はすべて Q- 番号付き（Q-01〜Q-25 の全件を参照）。一覧は 01_requirements §9.2 |
+| 【要確認】【推測】の箇所が一覧化されている | 済 | 本書の【要確認】【推測】はすべて Q- 番号付き（grep で確認）。一覧は 01_requirements §9.2（Q-01〜Q-33） |
 | コスト試算に根拠（URL と確認日）があり、目標との差分と削減案がある | 参照で充足 | 試算・根拠・差分・削減案は 01_requirements §8。本書 §11.3 は同値を転記 |
-| Mermaid 図が構文として正しい | 済 | F-01〜F-09 の 9 図を mermaid-cli（`@mermaid-js/mermaid-cli` の mmdc）で SVG 化し全件成功（2026-12-20）。ラベルは引用符、subgraph ID は英数字、participant は英数字＋as |
+| Mermaid 図が構文として正しい | 済 | F-01〜F-09 の 9 図を mermaid-cli（npx キャッシュ済みの mmdc）で SVG 化し全件成功（2026-12-20、レビュー指摘対応後の版で再実行）。ラベルは引用符、subgraph ID は英数字、participant は英数字＋as |
 | 秘密情報の実値が含まれていない | 済 | テナント ID、サブスクリプション ID、PAT、アカウント URL、PIP、パスワードはすべて `<...>` または大文字のプレースホルダー |
-| 体言止め、MECE、表中心の記述になっている | 済 | — |
+| 体言止め、MECE、表中心の記述になっている | 済 | 本文に経緯表現なし（grep で確認。経緯は改訂履歴に集約） |
 
 ---
 
@@ -1169,4 +1203,5 @@ flowchart LR
 
 | 版 | 日付 | 内容 |
 |---|---|---|
-| 0.1 | 2026-12-20 | 初版。CLAUDE.md の叩き台（§3〜§5）からの主な差分：Standard 構成（Cosmos DB・Storage・AI Search の BYO）→ Basic 構成＋BYO VNet 注入（テンプレート 11）、ハブ＆スポーク＋Azure Firewall＋UDR → 単一 VNet＋NAT Gateway、ACR Basic → ソースコードデプロイ（ACR なし）、Snowflake Business Critical＋Private Link → Standard／Enterprise トライアル＋パブリック端点＋サービスユーザー単位のネットワークポリシー、M365 Copilot Chat → 踏み台ブラウザーのプレイグラウンド（M365 は EXT-02）、AI Search による用語集検索 → 用語集の同梱、常設層／日次作成削除層 → 学習期間常設＋終了時全削除、OSS 版 MCP（アーカイブ済み）の代替 → Python コネクタ。比較の詳細は各 ADR の「選択肢」節 |
+| 1.0 | 2026-12-20 | 初版。CLAUDE.md の叩き台（§3〜§5）からの主な差分：Standard 構成（Cosmos DB・Storage・AI Search の BYO）→ Basic 構成＋BYO VNet 注入（テンプレート 11）、ハブ＆スポーク＋Azure Firewall＋UDR → 単一 VNet＋NAT Gateway、ACR Basic → ソースコードデプロイ（ACR なし）、Snowflake Business Critical＋Private Link → Standard／Enterprise トライアル＋パブリック端点＋サービスユーザー単位のネットワークポリシー、M365 Copilot Chat → 踏み台ブラウザーのプレイグラウンド（M365 は EXT-02）、AI Search による用語集検索 → 用語集の同梱、常設層／日次作成削除層 → 学習期間常設＋終了時全削除、OSS 版 MCP（アーカイブ済み）の代替 → Python コネクタ。比較の詳細は各 ADR の「選択肢」節 |
+| 1.1 | 2026-12-20 | レビュー指摘対応：PAT の発行・投入を踏み台で完結（§5.3、§5.4、§12.2、§13.1）、hosted agent の実行 ID への RBAC をデプロイ後に付与（§5.2、§12.2 手順 10）、`CORTEX_USER` 系ロールを必須化、ワークフローの時間予算（合計 240 秒）と `query_timeout` 45 秒、`a365LoggingEnabled` の確定、命名規約の例外と踏み台 VM の名前、PE の NSG の推測を Q-29 に、§13.2 の見出し、EXT- の定義元を明記、版番号を統一 |

@@ -6,7 +6,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.0 |
+| 版 | 1.1 |
 | 作成日 | 2026-12-20 |
 | 対象 | 個人学習用の閉域 Microsoft Foundry 環境（Basic 構成＋VNet 注入、hosted agent、Snowflake MCP） |
 | 前提 | リポジトリ直下の `CLAUDE.md`（共通前提） |
@@ -16,8 +16,8 @@
 | No | ファイル | 内容 | 主な ID | 状態 |
 |---|---|---|---|---|
 | 00 | [00_README.md](00_README.md) | 本書。文書一覧、読む順番、ID 体系 | - | 初版 |
-| 01 | [01_requirements.md](01_requirements.md) | 要件定義書：学習ゴール、スコープ、要件、コスト見積もり、リスク、受け入れ基準 | LG-、R-F、R-N、AC-、Q-、RK- | 初版 |
-| 02 | [02_design.md](02_design.md) | 設計書：アーキテクチャ、ネットワーク、ID、Foundry、データ、ワークフロー、監視、コスト、ライフサイクル、セキュリティ、拡張ポイント、トレーサビリティ | D-、IC-、EXT- | 初版 |
+| 01 | [01_requirements.md](01_requirements.md) | 要件定義書：学習ゴール、スコープ、要件、コスト見積もり、リスク、受け入れ基準 | LG-、UC-、R-F、R-N、AC-、OPT-、Q-、IC-、RK-、EXT- | 初版 |
+| 02 | [02_design.md](02_design.md) | 設計書：アーキテクチャ、ネットワーク、ID、Foundry、データ、ワークフロー、監視、コスト、ライフサイクル、セキュリティ、拡張ポイント、トレーサビリティ | D-、F-（図）。EXT- の詳細 | 初版 |
 | ADR | [adr/](adr/) | 設計判断の記録（1 判断 1 ファイル、ADR-001〜ADR-020） | D-01〜D-20 | 初版 |
 | 99 | [99_verification-log.md](99_verification-log.md) | 裏取りログ：仕様が変わりやすい項目の調査結果、根拠 URL、確認日 | V- | 初版 |
 | 03 | 03_build/（未作成） | 構築手順書 | B- | プロンプト2 で作成 |
@@ -41,12 +41,14 @@
 | LG- | 学習ゴール | 01_requirements.md |
 | R-F／R-N | 機能要件／非機能要件 | 01_requirements.md |
 | AC- | 受け入れ基準（テストケース T- の元） | 01_requirements.md |
+| OPT- | 任意確認（受け入れ基準に含めない） | 01_requirements.md |
 | Q- | 【要確認】【推測】事項 | 01_requirements.md |
 | RK- | リスク | 01_requirements.md |
 | D- | 設計判断（ADR と 1 対 1） | 02_design.md、adr/ |
-| IC- | 構築初日の確認項目 | 02_design.md |
-| EXT- | 将来の拡張ポイント | 02_design.md |
+| IC- | 構築初日の確認項目 | 01_requirements.md（9.3 節） |
+| EXT- | 将来の拡張ポイント | 01_requirements.md（3.3 節）。設計上の詳細は 02_design.md（14 節） |
 | V- | 裏取り項目 | 99_verification-log.md |
+| F- | 図（F-R1 は要件定義書、F-01〜F-09 は設計書） | 01_requirements.md、02_design.md |
 | B-／P-／T- | 構築手順／パラメータ／テスト | プロンプト2 の成果物 |
 
 参照の流れ：R- → D-／ADR- → B- → P- → T-
@@ -88,3 +90,4 @@
 | 版 | 日付 | 内容 |
 |---|---|---|
 | 1.0 | 2026-12-20 | 初版 |
+| 1.1 | 2026-12-20 | レビュー指摘対応：IC-・EXT- の定義文書、主な ID（UC-・OPT-・EXT-・F-）を修正 |

@@ -19,7 +19,7 @@
 | B. テンプレート 10（`10-private-network-basic`） | 最も簡単 | VNet 注入なしで必須要件を満たさない | 0 円 | ×（要件逸脱） |
 | **C. テンプレート 11（`11-private-network-basic-vnet`）を改変** | Basic＋VNet 注入の公式テンプレート。BYO リソースなし | `enableContainerRegistry` 既定 true、NAT・Key Vault・踏み台・監視は含まれない。作成所要時間は【要確認：Q-01】 | 追加 0 円 | **◎** |
 | D. テンプレート 15（Standard）／19（Standard＋VNet 内ツール） | Standard 構成の公式手順（EXT-01 の基点） | Cosmos・Storage・AI Search が必要で現行より複雑。ACR を Premium で作成 | 約 2,134／461 円（ADR-002） | △（拡張） |
-| E. テンプレート 18（Microsoft 管理 VNet） | 自前のサブネット設計が不要 | Standard 前提・post-deploy 必須・マネージド Firewall 課金 | 【要確認】 | × |
+| E. テンプレート 18（Microsoft 管理 VNet） | 自前のサブネット設計が不要 | Standard 前提・post-deploy 必須・マネージド Firewall 課金 | 【要確認：Q-26】 | × |
 
 ## 決定
 
@@ -34,7 +34,7 @@
 | 監視 | Application Insights＋Log Analytics を追加 |
 | 命名 | `fdylab`・`jpe` の命名規約、接尾辞 `<sfx>` のパラメータ化 |
 
-参照元：`https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/11-private-network-basic-vnet`（ライセンスは取り込み時にリポジトリで確認して記録する【要確認】）。
+参照元：`https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-bicep/11-private-network-basic-vnet`（ライセンスは取り込み時にリポジトリで確認して記録する【要確認：Q-27】）。
 
 ## 理由
 
@@ -57,3 +57,4 @@
 | 日付 | 内容 |
 |---|---|
 | 2026-12-20 | 初版。新規判断（叩き台の V-02 は 19 を参照）。基点を 11 に決定 |
+| 2026-12-20 | 1.1 レビュー指摘対応：【要確認】に Q- 番号を付与 |

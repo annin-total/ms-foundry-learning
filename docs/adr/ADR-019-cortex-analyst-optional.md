@@ -28,13 +28,13 @@ Cortex Analyst は任意の追加ステップ（R-F06）とし、基本フロー
 ## 理由
 
 - 基本フローは Cortex に依存せず、カード登録なしで動く
-- 増加する費用が小さく、難易度も追加ツールと semantic view 1 つで済む【推測】
+- メッセージ数を絞れば学習期間あたりの増分は限定的。ただし 1 メッセージ 約 30 円【推測：Q-18】と単価は高いため、Snowflake の Budgets で上限を設定する（R-N06）。難易度は追加ツールと semantic view 1 つで済む【推測：Q-31】
 - 任意にすることで、トライアルの AI 機能ゲートが主目的の達成を妨げない
 
 ## 影響
 
 - 前提：クレジットカードの登録（トライアルは継続）、クロスリージョン推論の許容（R-N08。`CORTEX_ENABLED_CROSS_REGION` の値を確認【要確認：Q-17】）
-- semantic view `FDYLAB_DB.AGENT.TPCH_SV` と、`SNOWFLAKE.CORTEX_USER` 等のロールの付与が必要
+- semantic view `FDYLAB_DB.AGENT.TPCH_SV` と、その SELECT 権限の付与が必要（`SNOWFLAKE.CORTEX_USER` 系ロールは基本フローの `SYSTEM_EXECUTE_SQL` のため付与済み）
 - 費用の監視：Snowflake Budgets（Resource Monitor では監視できない）。設計書 §11 に記載
 - ワークフローに Cortex の分岐を追加（図は点線）。回答の比較（SQL 実行と Cortex Analyst）を OPT-01 で記録する
 
@@ -49,3 +49,4 @@ Cortex Analyst は任意の追加ステップ（R-F06）とし、基本フロー
 | 日付 | 内容 |
 |---|---|
 | 2026-12-20 | 初版。新規判断（叩き台に記載なし） |
+| 2026-12-20 | 1.1 レビュー指摘対応：費用の評価を要件定義書と整合、CORTEX_USER 系ロールは基本フローで付与済みと明記 |

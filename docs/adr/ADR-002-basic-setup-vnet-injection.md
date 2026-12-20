@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | A. Standard 構成＋VNet 注入（テンプレート 15／19） | 会話・ファイル・ベクトルを自分の閉域リソースに置ける。capability host と BYO 接続まで学べる。ポータルから作成可 | Cosmos・Storage・AI Search と各 PE・DNS ゾーン・RBAC が増え、失敗箇所（RU 不足、ロール不足、DNS リンク漏れ）も増える。capability host の作成に 30〜35 分。AI Search だけを省略できない | 約 2,134／461 円 | △（拡張で追加） |
 | **B. Basic 構成＋BYO VNet 注入（テンプレート 11）** | 必須要件をそのまま満たす最小構成。追加リソースなし。Foundry 本体の閉域・VNet 注入・hosted agent に集中できる | 会話データは Microsoft 管理（60 日保持）。ポータルの作成フローは使えず Bicep／azd が必須。capability host の作成時間は【要確認：Q-01】 | 追加 0 円 | **◎** |
-| C. Microsoft 管理 VNet（テンプレート 18） | 自前のサブネット設計が不要 | Standard 前提、post-deploy スクリプトが必須、承認制の外向きはマネージド Firewall 課金（単価【要確認】）、自アカウント向け PE ルールの漏れで 403 | 【要確認】 | ×（自前 VNet を学べない） |
+| C. Microsoft 管理 VNet（テンプレート 18） | 自前のサブネット設計が不要 | Standard 前提、post-deploy スクリプトが必須、承認制の外向きはマネージド Firewall 課金（単価【要確認：Q-26】）、自アカウント向け PE ルールの漏れで 403 | 【要確認：Q-26】 | ×（自前 VNet を学べない） |
 | D. 注入なし（テンプレート 10、PE のみ） | 最も簡単 | 必須要件（VNet 注入）を満たさない。後から注入を追加できずアカウント再作成 | 0 円 | ×（要件逸脱） |
 
 ## 決定
@@ -49,3 +49,4 @@ Basic 構成＋BYO VNet 注入を採用する。Cosmos DB・Storage・AI Search 
 | 日付 | 内容 |
 |---|---|
 | 2026-12-20 | 初版。叩き台 D-02（Standard 構成＋Cosmos・Storage・AI Search を自前で用意）から変更 |
+| 2026-12-20 | 1.1 レビュー指摘対応：【要確認】に Q- 番号を付与 |

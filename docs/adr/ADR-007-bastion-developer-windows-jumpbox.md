@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | **A-1. Bastion Developer＋踏み台 VM（Windows B2s、同一 VNet）** | Bastion は無料でサブネット不要。ブラウザーでポータルとプレイグラウンドを使える（公式手順あり） | 1 VM・1 セッション。Windows の既定 OS ディスクは 127 GB（smalldisk イメージで 32 GB に収まるか【要確認：Q-10】） | 約 201／84 円（9.9275 円/h×16.5 h＋E4 ディスク按分） | **◎** |
 | A-2. Bastion Developer＋踏み台 VM（Linux B2s） | 少し安い | SSH のみ。ブラウザーが使えずプレイグラウンドが使えない | 約 181／73 円 | ○（プレイグラウンドを使わない場合） |
-| B. P2S VPN（Basic SKU） | 自宅 PC で開発できる | 作成 45 分以上。証明書が必要。Private DNS を P2S から解決できず DNS Private Resolver（月 約 28,637 円相当【要確認】）か hosts 手書きが必要 | 約 494／60 円＋DNS 対策 | △ |
+| B. P2S VPN（Basic SKU） | 自宅 PC で開発できる | 作成 45 分以上。証明書が必要。Private DNS を P2S から解決できず DNS Private Resolver（月 約 28,637 円相当【要確認：Q-26】）か hosts 手書きが必要 | 約 494／60 円＋DNS 対策 | △ |
 | C. Foundry の PNA を「選択した IP」にする | 0 円・即時 | PNA 無効にならず必須要件を満たさない。VNet 注入との併用可否は不明 | 0 円 | ×（要件逸脱） |
 
 ## 決定
@@ -33,10 +33,10 @@ Bastion Developer＋Windows の踏み台 VM（B2s、`snet-jumpbox`）を、Found
 
 ## 影響
 
-- 踏み台は NSG で Bastion Developer からの RDP のみ受信し、パブリック IP を持たない
+- 踏み台はパブリック IP を持たず、NSG にインターネットからの受信を許可する規則を作らない（既定規則のまま。接続は Bastion Developer 経由の RDP のみ。明示規則の要否は【要確認：Q-12】）
 - 外向きは NAT Gateway（ADR-012）。踏み台サブネットに UDR は付けない
 - VM 管理者パスワードはデプロイ時のセキュアパラメータで渡し、保存先は設計書で定める【要確認：Q-21】
-- Key Vault へのシークレット投入、hosted agent のデプロイ、プレイグラウンドの操作は踏み台から行う
+- Key Vault へのシークレット投入、Snowflake の PAT 発行（Snowsight）、hosted agent のデプロイ、プレイグラウンドの操作は踏み台から行う（PAT を自宅 PC に出さない）
 
 ## 再検討の条件
 
@@ -48,3 +48,4 @@ Bastion Developer＋Windows の踏み台 VM（B2s、`snet-jumpbox`）を、Found
 | 日付 | 内容 |
 |---|---|
 | 2026-12-20 | 初版。叩き台 D-07（Bastion Developer SKU＋ハブに置いた踏み台 VM）から、踏み台の置き場所を単一 VNet の `snet-jumpbox` に、OS を Windows に変更 |
+| 2026-12-20 | 1.1 レビュー指摘対応：踏み台の NSG の記述を設計書（既定規則）に統一、PAT 発行を踏み台の操作に追加、【要確認】に Q- 番号を付与 |

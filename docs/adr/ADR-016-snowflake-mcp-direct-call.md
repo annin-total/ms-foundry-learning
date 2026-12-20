@@ -10,7 +10,7 @@
 
 - ワークフローの ② は Snowflake を照会する。Foundry・MAF の学習が主題で、Snowflake は従
 - Snowflake 管理 MCP サーバーは GA。`SYSTEM_EXECUTE_SQL`（`read_only`）は Cortex 不要で SQL を実行できる（V-06）
-- 叩き台の代替だった OSS 版 MCP サーバー（Snowflake-Labs/mcp）はアーカイブ済み
+- OSS 版 MCP サーバー（Snowflake-Labs/mcp）はアーカイブ済み
 - hosted agent 自身の外向き通信は委任サブネットから直接出る（V-12）
 
 ## 選択肢
@@ -20,7 +20,7 @@
 | **A. MAF の `MCPStreamableHTTPTool` から管理 MCP サーバーを直接呼ぶ（`SYSTEM_EXECUTE_SQL`、`read_only`）** | 経路が単純（委任サブネット→NAT）。MCP を体験できる。Cortex 不要 | トライアルで MCP が AI 機能扱いで無効か未確認【要確認：Q-05】。Snowflake 側でロール・PAT・ポリシーの準備が必要 | 追加 0 円 | **◎** |
 | B. Foundry の MCP ツール経由（プロジェクト接続） | Foundry のツール接続・承認の仕組みを学べる | Basic＋VNet 注入でデータプロキシ経由の MCP が動くか未確認。M365 公開時は承認カードの操作が必要 | 追加 0 円 | △（A の後の追加学習） |
 | C. Python コネクタ（`snowflake-connector-python`） | コード量が最小で試行錯誤しやすい | MCP の体験なし | 追加 0 円 | ○（A が使えない場合の代替） |
-| D. SQL API（REST） | MCP・サーバー側オブジェクト不要 | JWT 生成・非同期結果取得を自作。PAT 対応の記載が薄い【要確認】 | 追加 0 円 | △ |
+| D. SQL API（REST） | MCP・サーバー側オブジェクト不要 | JWT 生成・非同期結果取得を自作。PAT 対応の記載が薄い【要確認：Q-28】 | 追加 0 円 | △ |
 | E. 自作 MCP サーバー（Container Apps） | MCP サーバー側を学べる | Container Apps 環境・サブネット・デプロイが増える。主題から外れる | Container Apps 課金 | × |
 
 ## 決定
@@ -52,3 +52,4 @@ MAF の `MCPStreamableHTTPTool` から Snowflake 管理 MCP サーバー（`FDYL
 | 日付 | 内容 |
 |---|---|
 | 2026-12-20 | 初版。新規判断。叩き台 R-F03 の代替（OSS 版 MCP サーバーを Container Apps で稼働）から、Python コネクタに変更 |
+| 2026-12-20 | 1.1 レビュー指摘対応：背景の表記を整理、【要確認】に Q- 番号を付与 |
