@@ -46,6 +46,10 @@ class ValidateSqlTest(unittest.TestCase):
             'SELECT * FROM "SNOWFLAKE"."ACCOUNT_USAGE"."LOGIN_HISTORY"',
             "SELECT * FROM IDENTIFIER('SNOWFLAKE.ACCOUNT_USAGE.LOGIN_HISTORY')",
             "SELECT * FROM x // comment",
+            "SELECT $$'$$; DROP TABLE x; SELECT $$'$$",
+            "SELECT AI_COMPLETE('m', 'p')",
+            "SELECT ai_classify(C_COMMENT, ['a', 'b']) FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.CUSTOMER",
+            "SELECT PROMPT('x {0}', 1)",
         ]
         for sql in cases:
             with self.subTest(sql=sql), self.assertRaises(SqlRejected):

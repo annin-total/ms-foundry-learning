@@ -15,7 +15,8 @@ _FORBIDDEN_KEYWORDS = re.compile(
 # システム関数・メタデータ・AI 関数・ステージ・行生成など、照会対象（TPCH_SF1）以外への参照
 _FORBIDDEN_REFERENCES = re.compile(
     r"\bSNOWFLAKE\s*\.|\bCORTEX\s*\.|\bSYSTEM\$|\bINFORMATION_SCHEMA\b|\bACCOUNT_USAGE\b|"
-    r"\bGENERATOR\b|\bRESULT_SCAN\b|\bGET_PRESIGNED_URL\b|\bBUILD_\w*URL\b|\bIDENTIFIER\b|\bTABLE\s*\(|@",
+    r"\bGENERATOR\b|\bRESULT_SCAN\b|\bGET_PRESIGNED_URL\b|\bBUILD_\w*URL\b|\bIDENTIFIER\b|\bTABLE\s*\(|@|"
+    r"\bAI_\w+\s*\(|\bPROMPT\s*\(|\bTO_FILE\s*\(",
     re.IGNORECASE,
 )
 _LEADING = re.compile(r"^\s*(SELECT|WITH)\b", re.IGNORECASE)
@@ -38,6 +39,9 @@ def validate_sql(sql: str, max_rows: int) -> str:
     # バックスラッシュのエスケープは文字列リテラルの判定をずらすため一律に拒否する
     if "\\" in body:
         raise SqlRejected("バックスラッシュを含む SQL は実行できない")
+    # $$ で囲む文字列は単引用符のマスクとずれるため、$ を含む SQL は一律に拒否する
+    if "$" in body:
+        raise SqlRejected("$ を含む SQL は実行できない")
 
     masked = _mask(body)
     # 引用符付き識別子は参照先の判定をすり抜けるため拒否する（TPC-H の列・表は引用符不要）
