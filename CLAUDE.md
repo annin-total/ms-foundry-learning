@@ -150,6 +150,10 @@ docs/
   04_parameters/
     parameter-sheet.csv
     parameter-sheet.md
+  05_pre-verification/
+    snowflake-trial-check.md   （構築前の Snowflake 事前検証。結果を含む）
+    snowflake-setup.sql        （事前検証の一括作成 SQL）
+    mcp-headers.sh             （Claude Code から Snowflake MCP に接続する補助）
   99_verification-log.md
 infra/bicep/         （IaC。モジュール構成はプロンプト2 で確定）
 scripts/             （作成・全削除・踏み台の起動停止・エージェントのデプロイ・パージ。PowerShell と Bash）
@@ -159,6 +163,7 @@ app/workflow/
   （MAF の Python 実装）
 data/glossary/
   （用語集・データ定義のサンプル。hosted agent に同梱）
+.work/<日付_作業名>/  （指示書・調査メモなどの作業記録。正本ではなく、docs から参照しない）
 ```
 
 ## 9. 作業の進め方
