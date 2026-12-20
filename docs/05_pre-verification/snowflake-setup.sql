@@ -1,0 +1,98 @@
+-- Snowflake 事前検証：V-SF-06〜10 を一括で作成・確認する（手順書 snowflake-trial-check.md）
+-- 前提：V-SF-03（FDYLAB_WH の作成）まで完了していること
+-- 使い方：
+--   1. 下の <home_ip> を自宅 PC の IPv4 アドレスに置き換える（1 か所のみ。ワークシート上で置換し、本ファイルは変更しない）
+--   2. Snowsight の SQL ワークシートに貼り付け、Run All（⌘+Shift+Enter）
+--   3. エラーで止まったら、その文とエラーメッセージを控える（以降の文は実行されない）
+-- IF NOT EXISTS／OR REPLACE で書いてある（オブジェクト作成後の再実行は未検証）
+
+USE ROLE ACCOUNTADMIN;
+
+-- V-SF-06 Resource Monitor（ウェアハウスのクレジット上限 5）
+CREATE OR REPLACE RESOURCE MONITOR FDYLAB_RM WITH
+  CREDIT_QUOTA = 5
+  TRIGGERS
+    ON 50 PERCENT DO NOTIFY
+    ON 80 PERCENT DO NOTIFY
+    ON 100 PERCENT DO SUSPEND
+    ON 110 PERCENT DO SUSPEND_IMMEDIATE;
+ALTER WAREHOUSE FDYLAB_WH SET RESOURCE_MONITOR = FDYLAB_RM;
+
+-- V-SF-07 自動サスペンド 60 秒（V-SF-03 で設定済みでも再設定して確定させる）
+ALTER WAREHOUSE FDYLAB_WH SET AUTO_SUSPEND = 60 AUTO_RESUME = TRUE;
+
+-- V-SF-08 データベース・ロール・サービスユーザー
+CREATE DATABASE IF NOT EXISTS FDYLAB_DB;
+CREATE SCHEMA IF NOT EXISTS FDYLAB_DB.AGENT;
+
+CREATE ROLE IF NOT EXISTS FDYLAB_READER;
+GRANT IMPORTED PRIVILEGES ON DATABASE SNOWFLAKE_SAMPLE_DATA TO ROLE FDYLAB_READER;
+GRANT USAGE ON WAREHOUSE FDYLAB_WH TO ROLE FDYLAB_READER;
+GRANT USAGE ON DATABASE FDYLAB_DB TO ROLE FDYLAB_READER;
+GRANT USAGE ON SCHEMA FDYLAB_DB.AGENT TO ROLE FDYLAB_READER;
+-- Q-05：SYSTEM_EXECUTE_SQL の呼び出しに必要。失敗したら次行に差し替えて再実行
+GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE FDYLAB_READER;
+-- GRANT DATABASE ROLE SNOWFLAKE.CORTEX_AGENT_USER TO ROLE FDYLAB_READER;
+
+CREATE USER IF NOT EXISTS FDYLAB_AGENT_SVC
+  TYPE = SERVICE
+  DEFAULT_ROLE = FDYLAB_READER
+  DEFAULT_WAREHOUSE = FDYLAB_WH;
+GRANT ROLE FDYLAB_READER TO USER FDYLAB_AGENT_SVC;
+
+-- V-SF-09 MCP サーバー（置き換えると GRANT が消えるため、GRANT を直後に置く）
+CREATE OR REPLACE MCP SERVER FDYLAB_DB.AGENT.FDYLAB_MCP
+  FROM SPECIFICATION $$
+    tools:
+      - title: "FDYLAB SQL"
+        name: "fdylab_sql"
+        type: "SYSTEM_EXECUTE_SQL"
+        description: "Execute read-only SQL against SNOWFLAKE_SAMPLE_DATA.TPCH_SF1."
+        config:
+          read_only: true
+          query_timeout: 45
+          warehouse: "FDYLAB_WH"
+  $$;
+GRANT USAGE ON MCP SERVER FDYLAB_DB.AGENT.FDYLAB_MCP TO ROLE FDYLAB_READER;
+
+-- V-SF-10 ネットワークルール・ポリシー（検証中は自宅 IP のみ許可）
+CREATE OR REPLACE NETWORK RULE FDYLAB_DB.AGENT.FDYLAB_NR_NAT
+  TYPE = IPV4
+  MODE = INGRESS
+  VALUE_LIST = ('<home_ip>/32')
+  COMMENT = 'pre-check: home IP. Replace with <nat-pip> at build time';
+CREATE NETWORK POLICY IF NOT EXISTS FDYLAB_NP_AGENT
+  ALLOWED_NETWORK_RULE_LIST = ('FDYLAB_DB.AGENT.FDYLAB_NR_NAT');
+ALTER USER FDYLAB_AGENT_SVC SET NETWORK_POLICY = FDYLAB_NP_AGENT;
+
+-- 確認：Run All は最後の文の結果だけを表示するため、確認結果を 1 つの表にまとめる
+SHOW RESOURCE MONITORS LIKE 'FDYLAB_RM';
+SET q_rm = LAST_QUERY_ID();
+SHOW WAREHOUSES LIKE 'FDYLAB_WH';
+SET q_wh = LAST_QUERY_ID();
+SHOW GRANTS TO ROLE FDYLAB_READER;
+SET q_gr = LAST_QUERY_ID();
+SHOW USERS LIKE 'FDYLAB_AGENT_SVC';
+SET q_us = LAST_QUERY_ID();
+SHOW MCP SERVERS IN SCHEMA FDYLAB_DB.AGENT;
+SET q_mcp = LAST_QUERY_ID();
+SHOW PARAMETERS LIKE 'NETWORK_POLICY' IN USER FDYLAB_AGENT_SVC;
+SET q_np = LAST_QUERY_ID();
+
+SELECT 'V-SF-06 RM' AS check_item, "name" || ' quota=' || "credit_quota" || ' frequency=' || "frequency" AS detail
+  FROM TABLE(RESULT_SCAN($q_rm))
+UNION ALL
+SELECT 'V-SF-06/07 WH', "name" || ' auto_suspend=' || "auto_suspend" || ' resource_monitor=' || "resource_monitor"
+  FROM TABLE(RESULT_SCAN($q_wh))
+UNION ALL
+SELECT 'V-SF-08 GRANT', "privilege" || ' on ' || "granted_on" || ' ' || "name"
+  FROM TABLE(RESULT_SCAN($q_gr))
+UNION ALL
+SELECT 'V-SF-08 USER', "name" || ' type=' || "type" || ' default_role=' || "default_role"
+  FROM TABLE(RESULT_SCAN($q_us))
+UNION ALL
+SELECT 'V-SF-09 MCP', 'servers=' || COUNT(*)
+  FROM TABLE(RESULT_SCAN($q_mcp))
+UNION ALL
+SELECT 'V-SF-10 POLICY(Q-33)', "key" || '=' || "value" || ' level=' || "level"
+  FROM TABLE(RESULT_SCAN($q_np));
