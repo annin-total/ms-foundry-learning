@@ -35,7 +35,8 @@ Application Insights（ワークスペースベース）＋Log Analytics を使�
 - 機密値（PAT、SQL の結果の機微な値）をログに出さない（R-N12）
 - 保持 30 日、取り込みは無料枠（5 GB/月）以内を目安（R-N11）
 - 診断設定：Foundry、Key Vault（NAT Gateway は任意）
-- Snowflake 側は `LOGIN_HISTORY`・`QUERY_HISTORY` で確認
+- Snowflake 側は `INFORMATION_SCHEMA.LOGIN_HISTORY_BY_USER`・`QUERY_HISTORY` で確認
+- App Insights はテンプレート 11 のアカウント接続（`category: AppInsights`）を流用し、取り込みはパブリックのまま（AMPLS・Monitor 用 PE・DNS ゾーンは取り込まない）
 
 ## 再検討の条件
 
@@ -49,3 +50,4 @@ Application Insights（ワークスペースベース）＋Log Analytics を使�
 |---|---|
 | 2026-12-20 | 初版。新規判断（叩き台 R-N05・R-N06 を維持し、取り込み経路をパブリックと明記） |
 | 2026-12-20 | 1.1 レビュー指摘対応：【推測】に Q- 番号を付与 |
+| 2026-12-20 | 1.2 確認ビューと App Insights 接続の方針を更新 |

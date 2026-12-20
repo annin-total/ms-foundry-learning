@@ -1,0 +1,8 @@
+# 参考実装・デプロイ未検証・確認日 2026-12-20
+# 直接依存を固定（パラメータシート P-TOOL-008〜012）。
+# agent-framework-foundry-hosting-responses は RC のため、構築日に PyPI で最新版と破壊的変更の有無を再確認して固定し直す。
+agent-framework-core==1.29.0
+agent-framework-foundry==2.1.0
+agent-framework-foundry-hosting-responses==1.0.0rc2
+azure-identity==1.27.1
+azure-keyvault-secrets==4.12.0

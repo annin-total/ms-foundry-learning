@@ -19,7 +19,7 @@
 
 | 区分 | 内容 |
 |---|---|
-| 対象 | Azure（単一 VNet、Foundry Basic 構成＋VNet 注入、PE、Private DNS、NAT Gateway、Key Vault、Bastion Developer＋踏み台 VM、Application Insights）、Snowflake（トライアル、パブリック端点＋ネットワークポリシー、Snowflake 管理の MCP サーバー） |
+| 対象 | Azure（単一 VNet、Foundry Basic 構成＋VNet 注入、PE、Private DNS、NAT Gateway、Key Vault、Bastion Developer＋踏み台 VM、Application Insights）、Snowflake（Enterprise のトライアル、パブリック端点＋ネットワークポリシー、Snowflake 管理の MCP サーバー） |
 | 対象（任意） | Snowflake Cortex Analyst（基本フロー完成後の追加ステップ） |
 | 対象外 | 本番／開発の環境分離、高可用性、DR、CMK、オンプレミス接続 |
 | 将来拡張（設計書の拡張ポイント EXT- で扱う） | Standard 構成（Cosmos DB・Storage・AI Search の BYO。優先度・高）、M365 Copilot Chat／Teams への公開、Azure Firewall、ハブ＆スポーク、Snowflake Business Critical＋Private Link、閉域 Web UI ほか |
@@ -59,7 +59,7 @@
 | D-02 | Agent Service：Basic 構成＋BYO VNet 注入。Cosmos DB・Storage・AI Search は使わない |
 | D-03 | エージェント種別：hosted agent（MAF のワークフロー）。ネットワーク注入は Foundry アカウントの作成時に設定 |
 | D-04 | デプロイ：ソースコードデプロイ。ACR は作らない |
-| D-05 | Snowflake：Standard または Enterprise のトライアル、Azure Japan East、パブリック端点＋ネットワークポリシー |
+| D-05 | Snowflake：Enterprise のトライアル（期限 2027-01-19）、Azure Japan East、パブリック端点＋ネットワークポリシー |
 | D-06 | 利用画面：踏み台ブラウザーの Foundry プレイグラウンド。M365・Teams 公開、自作 Web は拡張 |
 | D-07 | 管理用のアクセス：Bastion Developer＋同一 VNet の踏み台 VM（Windows） |
 | D-08 | IaC：Bicep と Azure CLI。スクリプトは PowerShell と Bash の両方 |
@@ -123,7 +123,7 @@
 | V-11 | 使うモデルの提供状況と退役日 | |
 | V-12 | エージェントの外向き通信の出口となるサブネット | |
 | V-13 | Japan East での価格と Snowflake のクレジット単価 | |
-| V-14〜V-22 | Basic 構成＋VNet 注入＋hosted agent の組み合わせ、NAT 経由の外向きとネットワークポリシー、トライアルでの MCP 可否、Cortex の条件ほか | 定義は verification-log |
+| V-14〜V-25 | Basic 構成＋VNet 注入＋hosted agent の組み合わせ、NAT 経由の外向きとネットワークポリシー、トライアルでの MCP 可否、Cortex の条件ほか | 定義は verification-log |
 
 ## 7. 調査・記述のルール
 
@@ -138,31 +138,43 @@
 
 ## 8. ディレクトリ構成
 
-`docs/03_build/` 配下のファイル分割、IaC・スクリプトの具体的なファイル名はプロンプト2 で確定する。
-
 ```
 docs/
   00_README.md
   01_requirements.md
   02_design.md
   adr/ADR-001-*.md ...
-  03_build/          （構築手順書。プロンプト2 で作成）
+  03_build/                    （構築手順書。40・60 は欠番）
+    00_overview.md  10_azure-base.md  20_snowflake.md  30_foundry.md
+    50_workflow.md  70_test.md  80_start-stop.md  90_teardown-troubleshooting.md
   04_parameters/
     parameter-sheet.csv
-    parameter-sheet.md
+    parameter-sheet.md         （全パラメータの唯一の正）
   05_pre-verification/
     snowflake-trial-check.md   （構築前の Snowflake 事前検証。結果を含む）
     snowflake-setup.sql        （事前検証の一括作成 SQL）
     mcp-headers.sh             （Claude Code から Snowflake MCP に接続する補助）
   99_verification-log.md
-infra/bicep/         （IaC。モジュール構成はプロンプト2 で確定）
-scripts/             （作成・全削除・踏み台の起動停止・エージェントのデプロイ・パージ。PowerShell と Bash）
+infra/bicep/
+  main.bicep                   （targetScope=subscription。RG・予算を含む全 Azure リソース）
+  modules/                     （network、dns、monitoring、foundry、keyvault、jumpbox、rbac、budget）
+  params/main.bicepparam       （接尾辞は環境変数 FDYLAB_SUFFIX）
+  NOTICE.md                    （テンプレート 11 の出典・ライセンス・改変点）
+scripts/
+  deploy.* destroy.* vm-start.* vm-stop.*   （ローカル PC で実行。.ps1 と .sh）
+  deploy-agent.*                            （踏み台 VM で実行）
+  lib/common.*
 snowflake/sql/
-  01_*.sql ...
+  01_base.sql 02_service_user.sql 03_mcp_server.sql 04_network_policy.sql
+  05_pat.sql 09_checks.sql 90_teardown.sql
+  51_optional_cortex_analyst.sql            （任意。OPT-01）
 app/workflow/
-  （MAF の Python 実装）
+  azure.yaml main.py requirements.txt README.md
+  workflow/                    （MAF の Executor、MCP 呼び出し、SQL ガード、diag ほか）
+  tests/
+  glossary/                    （deploy-agent がデプロイ直前に data/glossary からコピー。Git 管理外）
 data/glossary/
-  （用語集・データ定義のサンプル。hosted agent に同梱）
+  glossary.md tables.md        （用語集・データ定義の正本。hosted agent に同梱）
 .work/<日付_作業名>/  （指示書・調査メモなどの作業記録。正本ではなく、docs から参照しない）
 ```
 

@@ -35,7 +35,7 @@ Bastion Developer＋Windows の踏み台 VM（B2s、`snet-jumpbox`）を、Found
 
 - 踏み台はパブリック IP を持たず、NSG にインターネットからの受信を許可する規則を作らない（既定規則のまま。接続は Bastion Developer 経由の RDP のみ。明示規則の要否は【要確認：Q-12】）
 - 外向きは NAT Gateway（ADR-012）。踏み台サブネットに UDR は付けない
-- VM 管理者パスワードはデプロイ時のセキュアパラメータで渡し、保存先は設計書で定める【要確認：Q-21】
+- VM 管理者パスワードはデプロイ時のセキュアパラメータで渡し、保存先はパスワードマネージャー（設計書 §5.5。Key Vault には保存しない）
 - Key Vault へのシークレット投入、Snowflake の PAT 発行（Snowsight）、hosted agent のデプロイ、プレイグラウンドの操作は踏み台から行う（PAT を自宅 PC に出さない）
 
 ## 再検討の条件
@@ -49,3 +49,4 @@ Bastion Developer＋Windows の踏み台 VM（B2s、`snet-jumpbox`）を、Found
 |---|---|
 | 2026-12-20 | 初版。叩き台 D-07（Bastion Developer SKU＋ハブに置いた踏み台 VM）から、踏み台の置き場所を単一 VNet の `snet-jumpbox` に、OS を Windows に変更 |
 | 2026-12-20 | 1.1 レビュー指摘対応：踏み台の NSG の記述を設計書（既定規則）に統一、PAT 発行を踏み台の操作に追加、【要確認】に Q- 番号を付与 |
+| 2026-12-20 | 1.2 Q-21 の解消を反映 |

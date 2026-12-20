@@ -4,7 +4,7 @@
 |---|---|
 | ステータス | 承認済み |
 | 日付 | 2026-12-20 |
-| 関連 ID | D-20、D-10、D-16、R-N01、R-N07、R-N12、V-12、Q-08、Q-19、Q-21、IC-07、[../02_design.md](../02_design.md) |
+| 関連 ID | D-20、D-10、D-16、R-N01、R-N07、R-N12、V-12、V-24、V-25、Q-08、IC-07、[../02_design.md](../02_design.md) |
 
 ## 背景
 
@@ -31,9 +31,9 @@ Key Vault（PNA 無効＋PE）に PAT を格納し、hosted agent のコード�
 
 ## 影響
 
-- Key Vault は RBAC 方式。hosted agent の実行 ID への `Key Vault Secrets User` は、実行 ID がデプロイで生成されるため**エージェントのデプロイ後**に az CLI で付与し、反映を待って確認する（設計書 §5.2、§12.2）。実行 ID（エージェント固有かプロジェクトの MI か）は構築時に確認【要確認：Q-19】。プロジェクトの MI と判明した場合は Bicep での事前付与に切り替えてよい
-- Key Vault の PNA 無効時に ARM（Bicep）からシークレットを作成できるかは未確認【要確認：Q-21】。VM 管理者パスワードの保存先の判断に影響
-- 学習者に Key Vault 向けのデータプレーン権限（シークレットの書き込み）を付与
+- Key Vault は RBAC 方式。hosted agent の実行 ID への `Key Vault Secrets User` は、実行 ID がデプロイで生成されるため**エージェントのデプロイ後**に az CLI で付与し、反映を待って確認する（設計書 §5.2、§12.2）。実行 ID はエージェント固有の Entra Agent ID（作成時に生成され新バージョンでも同一。`azd ai agent show -o json` の `instance_identity.principal_id`）。付与は `--assignee-object-id`＋`--assignee-principal-type ServicePrincipal`、反映に 5〜10 分見込む
+- Key Vault が PNA 無効でも ARM（Bicep）からシークレットは作成できるが、秘密値を IaC・デプロイ履歴に載せないため、VM 管理者パスワードはパスワードマネージャーに保存し、PAT は踏み台から投入する（V-25）
+- 学習者に Key Vault Secrets Officer を Key Vault スコープで付与
 - 全削除時：消去保護を無効で作成しておき、削除後にパージする（ソフトデリートの保持期間はパラメータ）。パージできない場合は次回は別名にする（ADR-009）
 - 構築初日（IC-07）：hosted agent から Key Vault（PE）に MI で到達できること【要確認：Q-08】
 
@@ -49,3 +49,4 @@ Key Vault（PNA 無効＋PE）に PAT を格納し、hosted agent のコード�
 |---|---|
 | 2026-12-20 | 初版。新規判断。叩き台 D-02（Key Vault を自前で用意）・R-N07（シークレットは Key Vault）を維持し、保管方式と取得方式を決定 |
 | 2026-12-20 | 1.1 レビュー指摘対応：RBAC をデプロイ後に付与、PAT の発行・投入を踏み台で完結、パージの記述を修正 |
+| 2026-12-20 | 1.2 実行 ID（Entra Agent ID）と ARM でのシークレット作成可否を調査結果で確定 |

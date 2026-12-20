@@ -20,8 +20,8 @@
 | 02 | [02_design.md](02_design.md) | 設計書：アーキテクチャ、ネットワーク、ID、Foundry、データ、ワークフロー、監視、コスト、ライフサイクル、セキュリティ、拡張ポイント、トレーサビリティ | D-、F-（図）。EXT- の詳細 | 初版 |
 | ADR | [adr/](adr/) | 設計判断の記録（1 判断 1 ファイル、ADR-001〜ADR-020） | D-01〜D-20 | 初版 |
 | 99 | [99_verification-log.md](99_verification-log.md) | 裏取りログ：仕様が変わりやすい項目の調査結果、根拠 URL、確認日 | V- | 初版 |
-| 03 | 03_build/（未作成） | 構築手順書 | B- | プロンプト2 で作成 |
-| 04 | 04_parameters/（未作成） | パラメータシート | P- | プロンプト2 で作成 |
+| 03 | [03_build/](03_build/00_overview.md) | 構築手順書：全体の流れ（00）、Azure 基盤（10）、Snowflake（20）、Foundry（30）、ワークフロー（50）、結合テスト（70）、起動・停止（80）、全削除とトラブルシューティング（90）。40・60 は欠番 | B-、T- | 初版 |
+| 04 | [04_parameters/parameter-sheet.md](04_parameters/parameter-sheet.md) | パラメータシート（全パラメータの唯一の正。CSV 版あり） | P- | 初版 |
 | 05 | [05_pre-verification/snowflake-trial-check.md](05_pre-verification/snowflake-trial-check.md) | Snowflake トライアルの事前検証手順書と 2026-12-20 の実施結果（一括作成 SQL・MCP 接続補助スクリプトを同じフォルダーに配置） | V-SF- | 初版 |
 
 ## 3. 読む順番
@@ -34,7 +34,7 @@
 | 4 | 判断の理由を確認する | [02_design.md](02_design.md) の 15 節 → 各 [ADR](adr/) |
 | 5 | 根拠と未確定事項を確認する | [99_verification-log.md](99_verification-log.md)、[01_requirements.md](01_requirements.md) の 9 節（Q- 一覧） |
 | 6 | Snowflake の事前検証の結果を確かめる | [05_pre-verification/snowflake-trial-check.md](05_pre-verification/snowflake-trial-check.md)（再作成時は手順として使う） |
-| 7 | 構築に入る | 03_build/（プロンプト2 で作成）。構築初日に IC- を確認 |
+| 7 | 構築に入る | [03_build/00_overview.md](03_build/00_overview.md) から順に。値は [04_parameters/parameter-sheet.md](04_parameters/parameter-sheet.md)。構築初日に IC- を確認 |
 
 ## 4. ID 体系
 
@@ -52,7 +52,7 @@
 | V- | 裏取り項目 | 99_verification-log.md |
 | V-SF- | Snowflake 事前検証の手順 | 05_pre-verification/snowflake-trial-check.md |
 | F- | 図（F-R1 は要件定義書、F-01〜F-09 は設計書） | 01_requirements.md、02_design.md |
-| B-／P-／T- | 構築手順／パラメータ／テスト | プロンプト2 の成果物 |
+| B-／P-／T- | 構築手順／パラメータ／テスト | 03_build/（B-、T-。T- は 70_test.md）、04_parameters/parameter-sheet.md（P-） |
 
 参照の流れ：R- → D-／ADR- → B- → P- → T-
 
@@ -93,5 +93,6 @@
 | 版 | 日付 | 内容 |
 |---|---|---|
 | 1.0 | 2026-12-20 | 初版 |
-| 1.2 | 2026-12-20 | Snowflake 事前検証手順書（05）を追加 |
 | 1.1 | 2026-12-20 | レビュー指摘対応：IC-・EXT- の定義文書、主な ID（UC-・OPT-・EXT-・F-）を修正 |
+| 1.2 | 2026-12-20 | Snowflake 事前検証手順書（05）を追加 |
+| 1.3 | 2026-12-20 | 構築手順書（03）とパラメータシート（04）を追加 |
