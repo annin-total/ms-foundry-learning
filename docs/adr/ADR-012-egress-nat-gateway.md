@@ -34,9 +34,9 @@
 ## 影響
 
 - 外向きの宛先：Entra ID（`login.microsoftonline.com` 等）、`mcr.microsoft.com`、Application Insights、Snowflake（HTTPS 443）
-- Snowflake のネットワークルールには NAT の PIP を登録。PIP は学習期間中は変更しない（全削除・再作成すると IP が変わるためネットワークポリシーを更新する）
+- Snowflake のネットワークルールには NAT の PIP を登録。PIP は学習期間中は変更しない（全削除・再作成すると IP が変わるため、ネットワークルールの値を `ALTER NETWORK RULE ... SET VALUE_LIST` で更新する）
 - 外向き通信の宛先の制御はなく、インターネットへの TLS 通信は許容する（リスクとして設計書の脅威表に記載）
-- 構築初日に `LOGIN_HISTORY` の `CLIENT_IP` が NAT の PIP と一致することを確認する（IC-04、AC-07）
+- 構築初日に `INFORMATION_SCHEMA.LOGIN_HISTORY_BY_USER` の `CLIENT_IP` が NAT の PIP と一致することを確認する（IC-04、AC-07）
 
 ## 再検討の条件
 
@@ -48,3 +48,4 @@
 | 日付 | 内容 |
 |---|---|
 | 2026-12-20 | 初版。叩き台（Foundry から Snowflake への通信は、ハブの Azure Firewall 経由・UDR で制御）から変更 |
+| 2026-12-20 | 1.2 送信元 IP の確認先とルール更新方法を事前検証に合わせて更新 |

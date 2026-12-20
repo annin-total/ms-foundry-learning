@@ -1,0 +1,51 @@
+# 参考実装・デプロイ未検証・確認日 2026-12-20
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# ${VAR} は azd の環境値（.azure/<環境名>/.env。リポジトリ外）から展開する。値は scripts/deploy-agent が azd env set で設定
+# FOUNDRY_*・AGENT_*・APPLICATIONINSIGHTS_CONNECTION_STRING などの予約名は env に書かない（プラットフォームが注入）
+name: fdylab-agent
+requiredVersions:
+  azd: ">=1.37.0"
+  extensions:
+    azure.ai.agents: ">=1.0.0-beta.22"
+    azure.ai.projects: ">=1.0.0-beta.15"
+services:
+  ai-project:
+    host: azure.ai.project
+    # Bicep で作成済みのプロジェクトに接続する（新規作成しない）
+    endpoint: ${AZURE_AI_PROJECT_ENDPOINT}
+  agent-fdylab-sql:
+    host: azure.ai.agent
+    project: .
+    language: python
+    uses:
+      - ai-project
+    kind: hosted
+    name: agent-fdylab-sql
+    description: TPC-H への質問に用語集と Snowflake MCP で回答する MAF ワークフロー
+    startupCommand: python main.py
+    codeConfiguration:
+      runtime: python_3_13
+      entryPoint: main.py
+      dependencyResolution: ${DEPENDENCY_RESOLUTION}
+    protocols:
+      - protocol: responses
+        version: 2.0.0
+    env:
+      PYTHONNOUSERSITE: "1"
+      ENABLE_SENSITIVE_DATA: "false"
+      AZURE_AI_MODEL_DEPLOYMENT_NAME: ${AZURE_AI_MODEL_DEPLOYMENT_NAME}
+      KEY_VAULT_URI: ${KEY_VAULT_URI}
+      SNOWFLAKE_PAT_SECRET_NAME: snowflake-pat
+      SNOWFLAKE_MCP_URL: https://${SNOWFLAKE_ACCOUNT_URL}/api/v2/databases/FDYLAB_DB/schemas/AGENT/mcp-servers/FDYLAB_MCP
+      SNOWFLAKE_MCP_SQL_TOOL: fdylab_sql
+      SQL_MAX_ROWS: "100"
+      WORKFLOW_TIMEOUT_SEC: "240"
+      WORKFLOW_MODE: ${WORKFLOW_MODE}
+      # cortex_analyst（任意）のときだけ有効化：MCP サーバーの CORTEX_ANALYST_MESSAGE ツール名
+      # SNOWFLAKE_MCP_ANALYST_TOOL: ${SNOWFLAKE_MCP_ANALYST_TOOL}
+    container:
+      resources:
+        cpu: "1"
+        memory: 2Gi
+    sessionConfiguration:
+      idleTimeoutSeconds: 900

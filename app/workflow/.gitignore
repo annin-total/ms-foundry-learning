@@ -1,0 +1,7 @@
+# 参考実装・デプロイ未検証・確認日 2026-12-20
+# glossary/（deploy-agent がコピー）と packages/（bundled）は azd の zip に含めるため、ここではなくリポジトリ直下の .gitignore で除外
+# azd の環境値（エンドポイント・アカウント URL などを含む）
+.azure/
+__pycache__/
+*.py[cod]
+.venv/

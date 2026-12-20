@@ -53,3 +53,10 @@ Thumbs.db
 !.vscode/settings.json
 !.vscode/extensions.json
 *.swp
+
+# ===== 作業記録のうち第三者コードの原本（出典は infra/bicep/NOTICE.md） =====
+.work/**/research/template11/
+
+# ===== hosted agent のデプロイ時生成物（azd の zip に含める必要があるため app/workflow/.gitignore ではなく直下で除外） =====
+app/workflow/glossary/
+app/workflow/packages/
