@@ -150,6 +150,8 @@ docs/
   04_parameters/
     parameter-sheet.csv
     parameter-sheet.md
+  05_pre-verification/
+    snowflake-trial-check.md   （構築前の Snowflake 事前検証）
   99_verification-log.md
 infra/bicep/         （IaC。モジュール構成はプロンプト2 で確定）
 scripts/             （作成・全削除・踏み台の起動停止・エージェントのデプロイ・パージ。PowerShell と Bash）
