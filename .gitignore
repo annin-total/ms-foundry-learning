@@ -57,6 +57,9 @@ Thumbs.db
 # ===== 作業記録のうち第三者コードの原本（出典は infra/bicep/NOTICE.md） =====
 .work/**/research/template11/
 
+# ===== 構成図の検証用 PNG（docs/diagrams/*.drawio から render.sh で再生成できる） =====
+.work/*_drawio-diagrams/png/
+
 # ===== hosted agent のデプロイ時生成物（azd の zip に含める必要があるため app/workflow/.gitignore ではなく直下で除外） =====
 app/workflow/glossary/
 app/workflow/packages/

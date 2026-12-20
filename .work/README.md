@@ -9,3 +9,4 @@
 | フォルダー | 内容 |
 |---|---|
 | `20261220_initial-prompts/` | プロンプト1（要件定義書・設計書）の指示書と作業記録、プロンプト2（構築手順書・IaC）の指示書（現行構成に合わせた改訂版。原本は作業記録内の `prompt-2-build-guide-iac.orig.md`） |
+| `20261220_drawio-diagrams/` | 構成図（`docs/diagrams/*.drawio`）の作成計画（`01_plan.md`）、生成ヘルパー（`lib/`）、図ごとの定義（`specs/`）、書き出し（`render.sh`）、検証用 PNG（`png/`。Git 管理外） |
