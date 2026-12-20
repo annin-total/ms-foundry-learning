@@ -50,6 +50,9 @@ class ValidateSqlTest(unittest.TestCase):
             "SELECT AI_COMPLETE('m', 'p')",
             "SELECT ai_classify(C_COMMENT, ['a', 'b']) FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.CUSTOMER",
             "SELECT PROMPT('x {0}', 1)",
+            "SELECT COMPLETE('m', 'p')",
+            "SELECT summarize(C_COMMENT) FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.CUSTOMER",
+            "SELECT EMBED_TEXT_768('m', 'x')",
         ]
         for sql in cases:
             with self.subTest(sql=sql), self.assertRaises(SqlRejected):

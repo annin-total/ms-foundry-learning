@@ -729,7 +729,7 @@ flowchart TD
 | 対策 | 内容 |
 |---|---|
 | 読み取り専用 | MCP ツールは `read_only: true`、ロール `FDYLAB_READER` は参照権限のみ（二重化） |
-| SQL の検証 | 先頭が `SELECT` または `WITH`、セミコロンで区切られた複数文を拒否、DDL・DML のキーワードを拒否。バックスラッシュ、`$`（`$$` で囲む文字列を含む）、引用符付き識別子を拒否。禁止リスト（`SNOWFLAKE.`、`CORTEX.`、`AI_*(` などの AI 関数、`SYSTEM$`、`INFORMATION_SCHEMA`、`ACCOUNT_USAGE`、`GENERATOR`、`RESULT_SCAN`、`GET_PRESIGNED_URL` ほか）を含む SQL を拒否。末尾が単純な `LIMIT k` でなければ外側を `SELECT * FROM (...) LIMIT <SQL_MAX_ROWS>` で包む。最終防御は `read_only` とロール権限（検証は補助） |
+| SQL の検証 | 先頭が `SELECT` または `WITH`、セミコロンで区切られた複数文を拒否、DDL・DML のキーワードを拒否。バックスラッシュ、`$`（`$$` で囲む文字列を含む）、引用符付き識別子を拒否。禁止リスト（`SNOWFLAKE.`、`CORTEX.`、`AI_*(` などの AI 関数と旧来の Cortex 関数名（`COMPLETE(`、`SUMMARIZE(`、`EMBED_*` ほか）、`SYSTEM$`、`INFORMATION_SCHEMA`、`ACCOUNT_USAGE`、`GENERATOR`、`RESULT_SCAN`、`GET_PRESIGNED_URL` ほか）を含む SQL を拒否。末尾が単純な `LIMIT k` でなければ外側を `SELECT * FROM (...) LIMIT <SQL_MAX_ROWS>` で包む。最終防御は `read_only` とロール権限（検証は補助） |
 | エラー本文 | Snowflake・MCP のエラー本文は利用者に出さず、短いメッセージに変換する（詳細はトレースに記録） |
 | 行数・サイズ | `SQL_MAX_ROWS`（既定 100）。応答は 250 KB で切り詰められる前提で要約 |
 | 秘密情報 | PAT をログ・トレース・応答に出さない。ヘッダーをログに記録しない |

@@ -16,7 +16,9 @@ _FORBIDDEN_KEYWORDS = re.compile(
 _FORBIDDEN_REFERENCES = re.compile(
     r"\bSNOWFLAKE\s*\.|\bCORTEX\s*\.|\bSYSTEM\$|\bINFORMATION_SCHEMA\b|\bACCOUNT_USAGE\b|"
     r"\bGENERATOR\b|\bRESULT_SCAN\b|\bGET_PRESIGNED_URL\b|\bBUILD_\w*URL\b|\bIDENTIFIER\b|\bTABLE\s*\(|@|"
-    r"\bAI_\w+\s*\(|\bPROMPT\s*\(|\bTO_FILE\s*\(",
+    r"\bAI_\w+\s*\(|\bPROMPT\s*\(|\bTO_FILE\s*\(|"
+    # 旧来の Cortex 関数名（TRANSLATE は通常の文字列関数と同名のため対象外）
+    r"\b(?:COMPLETE|SUMMARIZE|SENTIMENT|EXTRACT_ANSWER|CLASSIFY_TEXT|COUNT_TOKENS|EMBED_\w+|PARSE_DOCUMENT|SPLIT_TEXT\w*)\s*\(",
     re.IGNORECASE,
 )
 _LEADING = re.compile(r"^\s*(SELECT|WITH)\b", re.IGNORECASE)
